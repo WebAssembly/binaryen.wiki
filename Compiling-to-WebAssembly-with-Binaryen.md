@@ -73,6 +73,22 @@ When compiling to Binaryen, you'll probably do something like what you see in th
   * Write the module into a buffer. That binary data is the final WebAssembly code, that you can run in a browser.
  * Modules must be cleaned up when you are finished with them, using `BinaryenModuleDispose`. That frees the Module and everything on it (i.e. the Module is the only thing you need to worry about memory management for).
 
+### CFG API
+
+As mentioned earlier, Binaryen's native IR is an AST, but it can also receive input in an arbitrary control flow graph, which is a very common case. Binaryen can then "reloop" that code into structured control flow. This works for any CFG, even irreducible ones.
+
+To do so, use the CFG/Relooper part of the C API, as follows:
+
+ * Create a Relooper instance with `RelooperCreate()`.
+ * Create basic blocks with `RelooperAddBlock()`. The contents of a basic block is a Binaryen expression! In other words, it can be anything in the WebAssembly AST. And that content is not touched when relooping, we just add necessary things around it (loops, ifs, etc.). The one thing you should avoid is control flow in the bodies of blocks - it's actually ok to have internal control flow if you want that, but if you branch outside, that can't work. However, you probably don't want that anyhow since you're using the relooper to generate control flow for you. In the simple case where you have just straightline code in your basic blocks, you can create an AST Block (using `BinaryenBlock()`) with the list of instructions on it.
+ * Create branches between blocks, using `RelooperAddBranch()`. A branch goes from one block to another, if a condition occurs. The condition is a regular Binaryen expression, which should be an `i32` (for example, you might create an expression that compares a local to a specific value, and the branch would be taken if that is true). The condition can also be NULL, and the branches out of a block should always contain exactly one such branch, which functions as the default: if no other condition is true, we take that route.
+  * You can also put code on a branch. The code happens as the branch is taken, before we reach the target. This is useful for implementing phis, if you start from them.
+ * Finally, after creating your blocks and branches, just call `RelooperRenderAndDispose()`. That will reloop the code and return a Binaryen expression which contains all those basic blocks and branches, properly structured. (This call will also dispose of the Relooper instance, and you don't need to worry about memory management.)
+
+Note that the relooper output is not optimized by default: you will see redundant blocks and so forth. If you optimize your code (using `BinaryenModuleOptimize()`) then you should see nice control flow.
+
+See `binaryen-c.h` and `src/CFG/Relooper.h` for more technical details.
+
 # Running the generated WebAssembly
 
 The end result of compilation is a WebAssembly binary. You can run that in a browser, giving it its imports, and receiving and calling its exports. That's all there is to it.
