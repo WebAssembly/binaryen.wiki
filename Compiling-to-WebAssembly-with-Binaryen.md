@@ -25,9 +25,9 @@ Therefore even with a single IR in Binaryen we should be able to emit fairly goo
 In addition, Binaryen's IR is designed to be lightweight and fast:
 
  * Small data structures (e.g., nodes do not refer to their parents)
- * Arena allocation, so that blocks etc. should end up continguous in memory
+ * Multithreaded optimization (simple in part because of those small data structures with minimal cross-references)
+ * Arena allocation, which is both fast and also encourages relevant content to be contiguous in memory
  * Minimize allocation, instead prefer to reuse memory
- * Multithreaded optimization
 
 Note that we said Binaryen uses WebAssembly as its *main* IR. Binaryen already has optional support for a more CFG-style input IR as well, for convenience; others may follow, but a fast one-IR path will remain.
 
