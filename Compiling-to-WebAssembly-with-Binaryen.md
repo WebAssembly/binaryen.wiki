@@ -1,1 +1,87 @@
-TODO
+# Overview
+
+This page explains how you can compile code to WebAssembly using Binaryen. First, let's get some FAQs out of the way.
+
+## Why compile to WebAssembly?
+
+WebAssembly is a cross-browser standard for executable code. But compiling to it, you can run your code on the web, without plugins.
+
+## Why compile to WebAssembly using Binaryen?
+
+There are already a few ways to compile to WebAssembly, and more will probably appear. Different approaches can have different benefits and tradeoffs. Specifically, Binaryen aims to be
+
+ * Simple,
+ * Fast,
+ * Still generate pretty good code despite the first two.
+
+Binaryen keeps things simple and fast by **using a WebAssembly AST as its main internal IR**. This makes sense for two main reasons:
+
+ * We know our target is WebAssembly, and we don't need to think about other targets - that's a job for WebAssembly VMs! Here we don't need extra abstraction layers for numerous targets.
+ * Obviously multiple IRs can help in optimization - that's another reason most compilers have them (in particular, SSA-based IRs). However, this matters less for us, for 3 reasons:
+  * First, WebAssembly VMs in browsers will use a powerful SSA-based IR to optimize your code anyhow, because WebAssembly is a portable target, higher-level than what compilers like LLVM generally emit. For that reason, standard compiler optimizations matter less for us than in general.
+  * Second, WebAssembly needs a bunch of special optimizations - it's designed to be compact and efficient for transmission, and as a result, looks somewhat different than typical assembly languages. So we need a WebAssembly AST anyhow to generate good code, and that's what we have.
+  * Finally, it is becoming more and more clear that really good performance depends on language-specific optimizations, and not just the standard ones. That's why languages like Swift and Rust have their own IRs and optimizers before they feed into LLVM and optimize there. The same model can work with Binaryen: perform your language-specific optimizations first on your own IR that you already have, then feed that into Binaryen. As a result, you'll still have those language-specific optimizations.
+
+Therefore even with a single IR in Binaryen we should be able to emit fairly good code. And with just one IR, you can avoid a substantial amount of overhead that most compilers have.
+
+In addition, Binaryen's is designed to be lightweight and fast:
+
+ * Small data structures (e.g., nodes do not refer to their parents)
+ * Arena allocation, so that blocks should end up continguous in memory
+ * Minimize allocation, instead prefer to reuse memory
+ * Multithreaded optimization
+
+Note that we said Binaryen uses WebAssembly as its *main* IR. Binaryen already has optional support for a more CFG-style input IR as well, for convenience; others may follow, but a fast one-IR path will remain.
+
+## What do I need to have in order to use Binaryen to compile to WebAssembly?
+
+Binaryen's input is, semantically, WebAssembly. That means that you should be able to emit data for it in the following form:
+
+ * Basic types are i32, i64, f32, f64 (no i8 or i16, and no i57 or anything else).
+ * Mathematical operations are everything in the WebAssembly spec: add, sub, mul, ctz, popclt, etc. etc., read the spec for details.
+ * "Native" control flow is structured - blocks, ifs, loops, etc. - and you can pass that in if you have it. If not, you can provide an arbitrary control flow graph, which Binaryen will "reloop" into structured control flow for you.
+ * WebAssembly is not an SSA-based IR. Instead, you define an arbitrary number of local variables and can read and write to them without limit. You can pass that in if you have it. If instead you have SSA, then that should work almost trivially, just provide each SSA variable as a WebAssembly local variable (obviously you will have a lot per function, but the Binaryen optimizer can help there). For phis, the CFG support Binaryen has accepts code on branches, so you can replace a phi at Z with setting of local variables on the branch edges leading to it, which should also be almost trivial.
+
+# The Technical details
+
+The most direct way to use Binaryen is to use the C++ API, which is what Binaryen is written in. Alternatively, there is a C API. The C API is smaller and simpler, and probably easier to use, so these docs will focus on that. It is also more likely to remain stable over time (however, there are still early stages, so changes may happen).
+
+## C++ API
+
+The headers have comments in them explaining things. You can also see the code in the various tools, e.g., to see how to write code to binary, look at `wasm-as.cpp`. The implemenation of the C API may also help, in `binaryen-c.cpp`.
+
+## C API
+
+The C API is in a single header [here](https://github.com/WebAssembly/binaryen/blob/master/src/binaryen-c.h). That contains everything you need together with the shared library which is built at `lib/libbinaryen-c.so`.
+
+There is a [hello world](https://github.com/WebAssembly/binaryen/blob/master/test/example/c-api-hello-world.c) test which is a good starting point. There is also a [kitchen-sink](https://github.com/WebAssembly/binaryen/blob/master/test/example/c-api-kitchen-sink.c) test as well, which should cover practically all the API.
+
+When compiling to Binaryen, you'll probably do something like what you see in those examples, which follows this pattern:
+
+ * Create a Module. a Module represents a WebAssembly module. It will contain code and data.
+ * Create functions.
+  * Each function needs a type: what type parameters it receives, and what type it returns.
+  * The code in the function. You can create expressions using the creator functions like `BinaryenGetLocal` which creates an AST node that reads a local. For details on what the AST nodes are, see the wasm spec and Binaryen's core `wasm.h` header.
+   * When creating nodes, you'll need to specific opcode types. Opcodes are numbers that are generated by e.g. `BinaryenAbs()` for `Abs` (absolute value). These are function calls so that you don't need to use the C header if you don't want to. Their values are fixed so you can cache the output into a variable, for performance.
+   * You'll also create literal values for constants, using e.g. `BinaryenLiteralInt32()` to get a literal representing a number of type `i32`. Literals are passed around by value, they are very small structs.
+  * You can then create the function, passing it the type and the expression which will be its body.
+ * Create imports and exports: what the Module receives from the outside, and what it provides. See the wasm spec for more details.
+ * Set up memory: you can define static data that will be part of the Module, and will reside in the memory the Module sees when it runs.
+ * When you have a full Module, you can perform operations on it, like
+  * Validate it, to check for any errors.
+  * Print it for debugging purposes.
+  * Write the module into a buffer. That binary data is the final WebAssembly code, that you can run in a browser.
+ * Modules must be cleaned up when you are finished with them, using `BinaryenModuleDispose`. That frees the Module and everything on it (i.e. the Module is the only thing you need to worry about memory management for).
+
+# Running the generated WebAssembly
+
+The end result of compilation is a WebAssembly binary. You can run that in a browser, giving it its imports, and receiving and calling its exports. That's all there is to it.
+
+However, you may also want to use the Emscripten compiler infrastructure. Emscripten lets you "link" with JavaScript libraries to do useful things, like render WebGL, run a browser main loop, handle a filesystem, provide bindings to JS so it's easy to call into your compiled code, etc. etc. To use that, you need to provide Emscripten with your WebAssembly file as well as a metadata file, and call `emcc`. TODO: There are a few minor details to be finished on the Emscripten side for this to just work, but this is basically what already happens with the LLVM WebAssembly backend and Emscripten; we just need to generalize it a little.
+
+# Current limitations
+
+Things are still early here, so the code generated will not be close to the quality we hope to get to. In particular,
+
+ * Register allocation is missing. We eliminate unnecessary locals, but do not coalesce yet. This is on the roadmap.
+ * Various other standard compiler optimizations should also be added.
