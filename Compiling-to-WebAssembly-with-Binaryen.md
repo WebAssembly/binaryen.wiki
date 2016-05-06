@@ -1,5 +1,3 @@
-# Overview
-
 This page explains how you can compile code to WebAssembly using Binaryen. First, let's get some FAQs out of the way.
 
 ## Why compile to WebAssembly?
