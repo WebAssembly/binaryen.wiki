@@ -50,7 +50,7 @@ The headers have comments in them explaining things. You can also see the code i
 
 ## C API
 
-The C API is in a single header [here](https://github.com/WebAssembly/binaryen/blob/master/src/binaryen-c.h). That contains everything you need together with the libbinaryen library which is built in `lib/`.
+The C API is in a single header [here](https://github.com/WebAssembly/binaryen/blob/master/src/binaryen-c.h). That contains everything you need together with the `libbinaryen` library which is built in `lib/`.
 
 There is a [hello world](https://github.com/WebAssembly/binaryen/blob/master/test/example/c-api-hello-world.c) test which is a good starting point. There is also a [kitchen-sink](https://github.com/WebAssembly/binaryen/blob/master/test/example/c-api-kitchen-sink.c) test as well, which should cover practically all the API.
 
