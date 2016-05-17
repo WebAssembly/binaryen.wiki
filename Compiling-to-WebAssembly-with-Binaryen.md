@@ -97,6 +97,6 @@ However, you may also want to use the Emscripten compiler infrastructure. Emscri
 
 # Current limitations
 
-Code quality is still improving as we speak. Some core optimizations are done (local coloring/coalescing, local sinking/treeification, etc.) but others not (GVN, LICM, etc.).
+The Binaryen optimizer's output code quality is still improving as we speak. Some core optimizations are done (local coloring/coalescing, local sinking/treeification, etc.) but others not (GVN, LICM, etc.).
 
 Help is welcome!
