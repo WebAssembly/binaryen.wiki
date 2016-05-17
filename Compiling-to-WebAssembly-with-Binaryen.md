@@ -97,9 +97,6 @@ However, you may also want to use the Emscripten compiler infrastructure. Emscri
 
 # Current limitations
 
-Things are still early here, so the code generated will not be close to the quality we hope to get to. In particular,
-
- * Register allocation is missing. We eliminate unnecessary locals, but do not coalesce yet. This is on the roadmap.
- * Various other standard compiler optimizations should also be added.
+Code quality is still improving as we speak. Some core optimizations are done (local coloring/coalescing, local sinking/treeification, etc.) but others not (GVN, LICM, etc.).
 
 Help is welcome!
