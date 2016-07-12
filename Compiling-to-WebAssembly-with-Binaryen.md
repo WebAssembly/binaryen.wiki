@@ -89,6 +89,12 @@ Note that the relooper output is not optimized by default: you will see redundan
 
 See `binaryen-c.h` and `src/CFG/Relooper.h` for more technical details.
 
+### Debugging C API usage using tracing
+
+The C API (including the CFG API) have a tracing option that prints out C API commands for each command you issue. The result is a runnable program that does the same things you were doing when you ran the trace. This lets you easily generate a standalone testcase from your compiler, without a dependency on your compiler itself, it will just do the same Binaryen C API calls that you did.
+
+See `BinaryenSetAPITracing` in `binaryen-c.h` for more details. There is also an example of this in `test/example/c-api-kitchen-sink.c`, and `check.py` checks that we tracing outputs a proper program by for that by both matching against the known correct output, and also building and running it.
+
 # Running the generated WebAssembly
 
 The end result of compilation is a WebAssembly binary. You can run that in a browser, giving it its imports, and receiving and calling its exports. That's all there is to it.
