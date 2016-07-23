@@ -48,7 +48,7 @@ The most direct way to use Binaryen is to use the C++ API, which is what Binarye
 
 ## C++ API
 
-The headers have comments in them explaining things. You can also see the code in the various tools, e.g., to see how to write code to binary, look at `wasm-as.cpp`. The implemenation of the C API may also help, in `binaryen-c.cpp`.
+The headers have comments in them explaining things. You can also see the code in the various tools, e.g., to see how to write code to binary, look at `wasm-as.cpp`. The implemenation of the C API may also help, in `binaryen-c.cpp`. For a complete example of a compiler, see the `asm2wasm` tool in Binaryen, which compiles asm.js to WebAssembly.
 
 ## C API
 
@@ -73,6 +73,8 @@ When compiling to Binaryen, you'll probably do something like what you see in th
   * Write the module into a buffer. That binary data is the final WebAssembly code, that you can run in a browser.
  * Modules must be cleaned up when you are finished with them, using `BinaryenModuleDispose`. That frees the Module and everything on it (i.e. the Module is the only thing you need to worry about memory management for).
 
+For a complete example of a compiler using the C API, look at the [mir2wasm](https://github.com/brson/mir2wasm/) project, which compiles Rust into WebAssembly.
+
 ### CFG API
 
 As mentioned earlier, Binaryen's native IR is an AST, but it can also receive input in an arbitrary control flow graph, which is a very common case. Binaryen can then "reloop" that code into structured control flow. This works for any CFG, even irreducible ones.
@@ -87,7 +89,7 @@ To do so, use the CFG/Relooper part of the C API, as follows:
 
 Note that the relooper output is not optimized by default: you will see redundant blocks and so forth. If you optimize your code (using `BinaryenModuleOptimize()`) then you should see nice control flow.
 
-See `binaryen-c.h` and `src/CFG/Relooper.h` for more technical details.
+See `binaryen-c.h` and `src/CFG/Relooper.h` for more technical details, and the test suite for concrete examples. For a full compiler, see the [mir2wasm](https://github.com/brson/mir2wasm/) project mentioned earlier, which uses the CFG API in addition to the C API.
 
 ### Debugging C API usage using tracing
 
