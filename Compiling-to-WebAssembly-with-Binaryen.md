@@ -33,7 +33,7 @@ Note that we said Binaryen uses WebAssembly as its *main* IR. Binaryen already h
 
 ## What do I need to have in order to use Binaryen to compile to WebAssembly?
 
-Binaryen's input is, semantically, WebAssembly. That means that you should be able to emit data for it in the following form:
+Binaryen expects input that is generally compatible with being compiled to WebAssembly. Specifically, you should be able to emit data for it in the following form:
 
  * Basic types are i32, i64, f32, f64 (no i8 or i16, and no i57 or anything else).
  * Mathematical operations are everything in the WebAssembly spec: add, sub, mul, ctz, popclt, etc. etc., read the spec for details.
