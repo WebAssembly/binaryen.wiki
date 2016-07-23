@@ -44,7 +44,7 @@ Binaryen expects input that is generally compatible with being compiled to WebAs
 
 # Technical details
 
-The most direct way to use Binaryen is to use the C++ API, which is what Binaryen is written in. Alternatively, there is a C API. The C API is smaller and simpler, and probably easier to use, so these docs will focus on that. It is also more likely to remain stable over time (however, there are still early stages, so changes may happen).
+The most direct way to use Binaryen is to use the C++ API, which is what Binaryen is written in. Alternatively, there is a C API. The C API is smaller and simpler, and probably easier to use, so these docs will focus on that. It is also more likely to remain stable over time.
 
 ## C++ API
 
