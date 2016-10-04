@@ -68,7 +68,7 @@ When compiling to Binaryen, you'll probably do something like what you see in th
  * Create imports and exports: what the Module receives from the outside, and what it provides. See the wasm spec for more details.
  * Set up memory: you can define static data that will be part of the Module, and will reside in the memory the Module sees when it runs.
  * When you have a full Module, you can perform operations on it, like
-  * Validate it, to check for any errors.
+  * Validate it, to check for any errors. It's helpful to validate during development and debugging, and we don't do it automatically (as it can take noticeable time), so except in stable production builds it's best to validate as soon as the module is complete, and before saving it or optimizing it, etc.
   * Print it for debugging purposes.
   * Write the module into a buffer. That binary data is the final WebAssembly code, that you can run in a browser.
  * Modules must be cleaned up when you are finished with them, using `BinaryenModuleDispose`. That frees the Module and everything on it (i.e. the Module is the only thing you need to worry about memory management for).
