@@ -23,3 +23,19 @@ wasm-opt input.dat -ttf --fuzz-exec --fuzz-binary -O3
 ````
 
 Even on a fairly low-powered machine this lets afl-fuzz do hundreds of iterations per second.
+
+# Reducing
+
+A complementary feature is reducing: taking an existing interesting testcase and reducing it to as small a testcase as possible while keeping it interesting. Binaryen's `wasm-reduce` tool can do that, using something like
+
+````
+bin/wasm-reduce start.wasm "--command=checker-command test.wasm" -t test.wasm -w work.wasm
+````
+
+This takes an input wasm and a bunch of options:
+
+ * The command is the command to be run. Our goal during reduction is to keep the behavior of the command the same, namely, same exit code and same stdout. You should therefore make sure the command emits only the relevant output for you (e.g., if the command prints out the wasm binary size, reduction is impossible!).
+ * The "test file": the file we write to and then run the command. The command should run on that file. Note how in the example above we explicitly tell it to (but if it had that name hardcoded inside it, that would be fine as well).
+ * The "work file": the current reduction. You can look at that file while reduction is still going on to track progress. This will also contain the final reduction at the end.
+
+`wasm-reduce` works by trying all sorts of changes to the file that shrink it, and if a change keeps it "interesting" (i.e., same result on the command) then we continue from there.
