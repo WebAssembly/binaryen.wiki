@@ -22,7 +22,11 @@ These two options are not strictly necessary, but can greatly improve execution 
 wasm-opt input.dat -ttf --fuzz-exec --fuzz-binary -O3
 ````
 
-Even on a fairly low-powered machine this lets afl-fuzz do hundreds of iterations per second.
+Even on a fairly low-powered machine this lets `afl-fuzz` do hundreds of iterations per second.
+
+## Generated Wasm File Properties
+
+The output wasms from `-ttf` are guaranteed to not hang, as they have built-in hang instrumentation. They may trap though. The JS wrapper code will catch those and print them.
 
 # Reducing
 
@@ -38,4 +42,4 @@ This takes an input wasm and a bunch of options:
  * The "test file": the file we write to and then run the command. The command should run on that file. Note how in the example above we explicitly tell it to (but if it had that name hardcoded inside it, that would be fine as well).
  * The "work file": the current reduction. You can look at that file while reduction is still going on to track progress. This will also contain the final reduction at the end.
 
-`wasm-reduce` works by trying all sorts of changes to the file that shrink it, and if a change keeps it "interesting" (i.e., same result on the command) then we continue from there.
+`wasm-reduce` works by trying all sorts of changes to the file that shrink it, and if a change is valid (keeps it "interesting", i.e., same result on the command) then we keep it and continue from there.
