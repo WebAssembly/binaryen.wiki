@@ -2,7 +2,7 @@ Binaryen has built-in fuzzing and reducing capabilities. They can be used both o
 
 # Fuzzing
 
-The main tool here is Binaryen's `wasm-opt` tool which is the `--translate-to-fuzz / -ttf` option. When set, it considers the input as a stream of arbitrary bytes that it converts into a valid wasm module - somehow. That is, the input is sort of like a random seed to a deterministic random number generator, and instead of numbers we generate wasm modules.
+Binaryen's `wasm-opt` tool has the `--translate-to-fuzz / -ttf` option. When set, it considers the input as a stream of arbitrary bytes that it converts into a valid wasm module - somehow. That is, the input is sort of like a random seed to a deterministic random number generator, and instead of numbers we generate wasm modules.
 
 In other words, you can give `wasm-opt -ttf` any input file with any contents, and it will create a wasm file. You can then save it (using `-o`) and run that in another tool. For example, you can run a fuzzing script that generates a random string, feeds that to `wasm-opt -ttf`, and runs a VM on that output.
 
