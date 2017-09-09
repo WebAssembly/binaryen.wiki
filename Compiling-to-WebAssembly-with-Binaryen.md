@@ -12,7 +12,7 @@ There are already a few ways to compile to WebAssembly, and more will probably a
  * Fast,
  * Still generate pretty good code despite the first two.
 
-Binaryen keeps things simple and fast by **using a WebAssembly AST as its main internal IR**. This makes sense for two main reasons:
+Binaryen keeps things simple and fast by **using a WebAssembly AST as its main [internal IR](../../#binaryen-ir)**. This makes sense for two main reasons:
 
  * We know our target is WebAssembly, and we don't need to think about other targets - that's a job for WebAssembly VMs! Here we don't need extra abstraction layers for numerous targets.
  * Obviously multiple IRs can help in optimization - that's another reason most compilers have them (in particular, SSA-based IRs). However, this matters less for us, for 3 reasons:
