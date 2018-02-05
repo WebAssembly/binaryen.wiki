@@ -283,19 +283,19 @@ Expression construction
 
 ### [Variable accesses](http://webassembly.org/docs/semantics/#local-variables)
 
-* Module#**getLocal/get_local**(index: `number`, type: `Type`): `Expression`<br />
+* Module#**get_local/getLocal**(index: `number`, type: `Type`): `Expression`<br />
   Creates a get_local for the local at the specified index. Note that we must specify the type here as we may not have created the local being called yet.
 
-* Module#**setLocal/set_local**(index: `number`, value: `Expression`): `Expression`<br />
+* Module#**set_local/setLocal**(index: `number`, value: `Expression`): `Expression`<br />
   Creates a set_local for the local at the specified index.
 
-* Module#**teeLocal/tee_local**(index: `number`, value: `Expression`): `Expression`<br />
+* Module#**tee_local/teeLocal**(index: `number`, value: `Expression`): `Expression`<br />
   Creates a tee_local for the local at the specified index. A tee differs from a set in that the value remains on the stack.
 
-* Module#**getGlobal/get_global**(name: `string`, type: `Type`): `Expression`<br />
+* Module#**get_global/getGlobal**(name: `string`, type: `Type`): `Expression`<br />
   Creates a get_global for the global with the specified name. Note that we must specify the type here as we may not have created the global being called yet.
 
-* Module#**setGlobal/set_global**(name: `string`, value: `Expression`): `Expression`<br />
+* Module#**set_global/setGlobal**(name: `string`, value: `Expression`): `Expression`<br />
   Creates a set_global for the global with the specified name.
 
 ### [Integer operations](http://webassembly.org/docs/semantics/#32-bit-integer-operators)
@@ -440,10 +440,10 @@ Expression construction
 * Module#**call**(name: `string`, operands: `Expression[]`, returnType: `Type`): `Expression`<br />
   Creates a call to a function. Note that we must specify the return type here as we may not have created the function being called yet.
 
-* Module#**callImport/call_import**(name: `string`, operands: `Expression[]`, returnType: `Type`): `Expression`<br />
+* Module#**call_import/callImport**(name: `string`, operands: `Expression[]`, returnType: `Type`): `Expression`<br />
   Similar to **call**, but calls an imported function.
 
-* Module#**callIndirect/call_indirect**(target: `Expression`, operands: `Expression[]`, returnType: `Type`): `Expression`<br />
+* Module#**call_indirect/callIndirect**(target: `Expression`, operands: `Expression[]`, returnType: `Type`): `Expression`<br />
   Similar to **call**, but calls indirectly, i.e., via a function pointer, so an expression replaces the name as the called value.
 
 ### [Linear memory accesses](http://webassembly.org/docs/semantics/#linear-memory-accesses)
