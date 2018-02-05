@@ -477,9 +477,9 @@ Expression construction
 
 ### [Host operations](http://webassembly.org/docs/semantics/#resizing)
 
-* Module#**currentMemory/current_memory**(): `Expression`
-* Module#**growMemory/get_memory**(value: `number`): `Expression`
-* Module#**hasFeature/has_feature**(name: `string`): `Expression` 🦄
+* Module#**current_memory/currentMemory**(): `Expression`
+* Module#**grow_memory/growMemory**(value: `number`): `Expression`
+* Module#**has_feature/hasFeature**(name: `string`): `Expression` 🦄
 
 ### [Atomic memory accesses](https://github.com/WebAssembly/threads/blob/master/proposals/threads/Overview.md#atomic-memory-accesses) 🦄
 
