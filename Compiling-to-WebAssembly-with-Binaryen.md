@@ -2,7 +2,7 @@ This page explains how you can write a compiler to WebAssembly using Binaryen. F
 
 ## Why compile to WebAssembly?
 
-WebAssembly is a cross-browser standard for executable code. But compiling to it, you can run your code on the web, without plugins.
+WebAssembly is a cross-browser standard for executable code. By compiling to it, you can run your code on the web, without plugins.
 
 ## Why compile to WebAssembly using Binaryen?
 
