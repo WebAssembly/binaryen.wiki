@@ -558,6 +558,15 @@ Expression construction
 * Module#i64.**wait**(ptr: `Expression`, expected: `Expression`, timeout: `Expression`): `Expression`
 * Module#**wake**(ptr: `Expression`, wakeCount: `Expression`): `Expression`
 
+### [Sign extension operations](https://github.com/WebAssembly/sign-extension-ops/blob/master/proposals/sign-extension-ops/Overview.md) 🦄
+
+* Module#i32.**extend8_s**(value: `Expression`): `Expression`
+* Module#i32.**extend16_s**(value: `Expression`): `Expression`
+>
+* Module#i64.**extend8_s**(value: `Expression`): `Expression`
+* Module#i64.**extend16_s**(value: `Expression`): `Expression`
+* Module#i64.**extend32_s**(value: `Expression`): `Expression`
+
 Expression manipulation
 -----------------------
 
