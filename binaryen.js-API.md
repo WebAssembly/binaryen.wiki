@@ -27,6 +27,7 @@ Contents
   - [Atomic memory accesses 🦄](#atomic-memory-accesses-)
   - [Atomic read-modify-write operations 🦄](#atomic-read-modify-write-operations-)
   - [Atomic wait and wake operations 🦄](#atomic-wait-and-wake-operations-)
+  - [Sign extension operations 🦄](#sign-extension-operations-)
 - [Expression manipulation](#expression-manipulation)
 - [Relooper](#relooper)
 - [Source maps](#source-maps)
