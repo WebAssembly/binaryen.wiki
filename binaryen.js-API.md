@@ -79,6 +79,9 @@ Module construction
 * Module#**getFunctionTypeBySignature**(resultType: `Type`, paramTypes: `Type[]`): `Signature`<br />
   Gets an existing function type by its parametric signature. Returns `0` if there is no such function type.
 
+* Module#**removeFunctionType**(name: `string`): `void`<br />
+  Removes a function type.
+
 * Module#**addFunction**(name: `string`, functionType: `Signature`, varTypes: `Type[]`, body: `Expression`): `Function`<br />
   Adds a function. `varTypes` indicate additional locals, in the given order.
 
