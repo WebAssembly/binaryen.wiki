@@ -48,7 +48,7 @@ There are several ways to use Binaryen, which we will describe in this section: 
 
 ## JS API - binaryen.js
 
-See the [binaryen.js-API] docs for details. Code samples are in `test/binaryen.js`.
+See the [binaryen.js-API](https://github.com/WebAssembly/binaryen/wiki/binaryen.js-API) docs for details. Code samples are in `test/binaryen.js`.
 
 ## C API
 
