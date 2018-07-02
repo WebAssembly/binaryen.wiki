@@ -118,6 +118,9 @@ Module construction
 * Module#**addGlobalExport**(internalName: `string`, externalName: `string`): `Export`<br />
   Adds a global variable export. Exported globals must be immutable.
 
+* Module#**addGlobal**(name: `string`, type: `Type`, mutable: `number`, value: `Expression`): `Global`<br />
+  Adds a global instance variable.
+
 * Module#**removeExport**(externalName: `string`): `void`<br />
   Removes an export, by external name.
 
