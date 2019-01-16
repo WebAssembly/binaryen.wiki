@@ -286,20 +286,20 @@ Expression construction
 
 ### [Variable accesses](http://webassembly.org/docs/semantics/#local-variables)
 
-* Module#**get_local/getLocal**(index: `number`, type: `Type`): `Expression`<br />
-  Creates a get_local for the local at the specified index. Note that we must specify the type here as we may not have created the local being called yet.
+* Module#local.**get**(index: `number`, type: `Type`): `Expression`<br />
+  Creates a get for the local at the specified index. Note that we must specify the type here as we may not have created the local being called yet.
 
-* Module#**set_local/setLocal**(index: `number`, value: `Expression`): `Expression`<br />
-  Creates a set_local for the local at the specified index.
+* Module#local.**set**(index: `number`, value: `Expression`): `Expression`<br />
+  Creates a set for the local at the specified index.
 
-* Module#**tee_local/teeLocal**(index: `number`, value: `Expression`): `Expression`<br />
-  Creates a tee_local for the local at the specified index. A tee differs from a set in that the value remains on the stack.
+* Module#local.**tee**(index: `number`, value: `Expression`): `Expression`<br />
+  Creates a tee for the local at the specified index. A tee differs from a set in that the value remains on the stack.
 
-* Module#**get_global/getGlobal**(name: `string`, type: `Type`): `Expression`<br />
-  Creates a get_global for the global with the specified name. Note that we must specify the type here as we may not have created the global being called yet.
+* Module#global.**get**(name: `string`, type: `Type`): `Expression`<br />
+  Creates a get for the global with the specified name. Note that we must specify the type here as we may not have created the global being called yet.
 
-* Module#**set_global/setGlobal**(name: `string`, value: `Expression`): `Expression`<br />
-  Creates a set_global for the global with the specified name.
+* Module#global.**set**(name: `string`, value: `Expression`): `Expression`<br />
+  Creates a set for the global with the specified name.
 
 ### [Integer operations](http://webassembly.org/docs/semantics/#32-bit-integer-operators)
 
