@@ -45,3 +45,19 @@ This takes an input wasm and a bunch of options:
 `wasm-reduce` works by trying all sorts of changes to the file that shrink it, and if a change is valid (keeps it "interesting", i.e., same result on the command) then we keep it and continue from there.
 
 Reduction can be a slow process, because we need to check every change by running the command - so if the command takes 5 seconds, it may take that long to shrink by a single byte (!). `wasm-reduce` tries to get around that by taking advantage of the Binaryen optimizer: it will interleave "destructive reduction" (removing code, breaking code in ways that might alter program behavior) with "pass reduction" (running Binaryen optimizer passes, which should not alter program behavior). For example, destructive removal of a condition to an `if` might let an optimization pass remove one arm of the if, which can be much faster than removing all the parts of the arm one by one.
+
+# Helper scripts
+
+[fuzz_opt.py](https://github.com/WebAssembly/binaryen/blob/master/scripts/fuzz_opt.py) is a very useful script that runs
+
+ * various fuzzing modes (`--fuzz-exec`, specific fuzzing for wasm2js and asyncify, etc.)
+ * various random inputs (random bytes interpreted using `-ttf`)
+ * various random passes
+
+Just running
+```shell
+$ python scripts/fuzz_opt.py
+```
+will run the fuzzer, which will continue to run until it finds a possible bug.
+
+The script also has automatic reduction built in: the `--fuzz-exec` mode will, if it finds a bug, automatically reduce both the list of passes and the binary itself.
