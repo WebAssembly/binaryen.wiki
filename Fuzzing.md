@@ -58,6 +58,6 @@ Just running
 ```shell
 $ python scripts/fuzz_opt.py
 ```
-will run the fuzzer, which will continue to run until it finds a possible bug.
+will run the script, which will continue to run until it finds a possible bug.
 
 The script also has automatic reduction built in: the `--fuzz-exec` mode will, if it finds a bug, automatically reduce both the list of passes and the binary itself.
