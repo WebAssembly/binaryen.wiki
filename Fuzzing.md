@@ -46,6 +46,8 @@ This takes an input wasm and a bunch of options:
 
 Reduction can be a slow process, because we need to check every change by running the command - so if the command takes 5 seconds, it may take that long to shrink by a single byte (!). `wasm-reduce` tries to get around that by taking advantage of the Binaryen optimizer: it will interleave "destructive reduction" (removing code, breaking code in ways that might alter program behavior) with "pass reduction" (running Binaryen optimizer passes, which should not alter program behavior). For example, destructive removal of a condition to an `if` might let an optimization pass remove one arm of the if, which can be much faster than removing all the parts of the arm one by one.
 
+ * Note that `wasm-reduce` only works on *valid* wasm files. It takes advantage of the structure of the wasm in order to reduce effectively, which means we parse it and then manipulate it. If we can't even parse it, we can't do anything. In that case you may want to use more general purpose binary testcase reduction tools.
+
 # Helper scripts
 
 [fuzz_opt.py](https://github.com/WebAssembly/binaryen/blob/master/scripts/fuzz_opt.py) is a very useful script that runs
