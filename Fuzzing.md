@@ -63,3 +63,22 @@ $ python scripts/fuzz_opt.py
 will run the script, which will continue to run until it finds a possible bug.
 
 The script also has automatic reduction built in: the `--fuzz-exec` mode will, if it finds a bug, automatically reduce both the list of passes and the binary itself.
+
+For maximum throughput, it is recommended to run `scripts/fuzz_opt.py` including its related binaries on a fast hard drive or, alternatively, on a ramdrive. Running on spinning disks is about an order of magnitude slower.
+
+# Setting up dependencies
+
+[third_party/setup.py](https://github.com/WebAssembly/binaryen/blob/master/third_party/setup.py) can automatically install the necessary dependencies like the Spidermonkey JS shell (mozjs), the V8 JS shell (d8) and WABT in `third_party/`.
+
+```
+./third_party/setup.py [mozjs|v8|wabt|all]
+```
+
+Also helps when fuzzing on a ramdrive (requires about 300mb):
+
+```sh
+./third_party/setup.py all
+cp -r build/ scripts/ test/ third_party/ /path/to/ramdrive
+cd /path/to/ramdrive
+./scripts/fuzz_opt.py --binaryen-bin build/bin
+```
