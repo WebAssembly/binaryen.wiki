@@ -10,26 +10,26 @@ As well as working in browsers, WebAssembly also works as a general-purpose cros
 
 There are already a few ways to compile to WebAssembly, and more will probably appear. Different approaches can have different benefits and tradeoffs. Specifically, Binaryen aims to be
 
- * Simple,
- * Fast,
- * Still generate pretty good code despite the first two.
+* Simple,
+* Fast,
+* Still generate pretty good code despite the first two.
 
 Binaryen keeps things simple and fast by **using an [internal IR](../#binaryen-ir)** that is almost identical to WebAssembly. This makes sense for two main reasons:
 
- * We know our target is WebAssembly, and we don't need to think about other targets - that's a job for WebAssembly VMs! Here we don't need extra abstraction layers for numerous targets.
- * Obviously multiple IRs can help in optimization - that's another reason most compilers have them (in particular, SSA-based IRs). However, this matters less for us, for 3 reasons:
-   * First, WebAssembly VMs in browsers will use a powerful SSA-based IR to optimize your code anyhow, because WebAssembly is a portable target, higher-level than what compilers like LLVM generally emit. For that reason, standard compiler optimizations matter less for us than in general.
-   * Second, WebAssembly needs a bunch of special optimizations - it's designed to be compact and efficient for transmission, and as a result, looks somewhat different than typical assembly languages. So we need a WebAssembly AST anyhow to generate good code, and that's what we have.
-   * Finally, it is becoming more and more clear that really good performance depends on language-specific optimizations, and not just the standard ones. That's why languages like Swift and Rust have their own IRs and optimizers before they feed into LLVM and optimize there. The same model can work with Binaryen: perform your language-specific optimizations first on your own IR that you already have, then feed that into Binaryen. As a result, you'll still have those language-specific optimizations.
+* We know our target is WebAssembly, and we don't need to think about other targets - that's a job for WebAssembly VMs! Here we don't need extra abstraction layers for numerous targets.
+* Obviously multiple IRs can help in optimization - that's another reason most compilers have them (in particular, SSA-based IRs). However, this matters less for us, for 3 reasons:
+ * First, WebAssembly VMs in browsers will use a powerful SSA-based IR to optimize your code anyhow, because WebAssembly is a portable target, higher-level than what compilers like LLVM generally emit. For that reason, standard compiler optimizations matter less for us than in general.
+ * Second, WebAssembly needs a bunch of special optimizations - it's designed to be compact and efficient for transmission, and as a result, looks somewhat different than typical assembly languages. So we need a WebAssembly AST anyhow to generate good code, and that's what we have.
+ * Finally, it is becoming more and more clear that really good performance depends on language-specific optimizations, and not just the standard ones. That's why languages like Swift and Rust have their own IRs and optimizers before they feed into LLVM and optimize there. The same model can work with Binaryen: perform your language-specific optimizations first on your own IR that you already have, then feed that into Binaryen. As a result, you'll still have those language-specific optimizations.
 
 Therefore even with a single IR in Binaryen we should be able to emit fairly good code. And with just one IR, you can avoid a substantial amount of overhead that most compilers have.
 
 In addition, Binaryen's IR is designed to be lightweight and fast:
 
- * Small data structures (e.g., nodes do not refer to their parents)
- * Multithreaded optimization (simple in part because of those small data structures with minimal cross-references)
- * Arena allocation, which is both fast and also encourages relevant content to be contiguous in memory
- * Minimize allocation, instead prefer to reuse memory
+* Small data structures (e.g., nodes do not refer to their parents)
+* Multithreaded optimization (simple in part because of those small data structures with minimal cross-references)
+* Arena allocation, which is both fast and also encourages relevant content to be contiguous in memory
+* Minimize allocation, instead prefer to reuse memory
 
 Note that we said Binaryen uses WebAssembly as its *main* IR. Binaryen already has optional support for a more CFG-style input IR as well, for convenience; others may follow, but a fast one-IR path will remain.
 
@@ -79,20 +79,20 @@ There is a [hello world](https://github.com/WebAssembly/binaryen/blob/master/tes
 
 When compiling to Binaryen, you'll probably do something like what you see in those examples, which follows this pattern:
 
- * Create a Module. A Module represents a WebAssembly module. It will contain code and data.
- * Create functions.
-  * Each function needs a type: what type parameters it receives, and what type it returns.
-  * The code in the function. You can create expressions using the creator functions like `BinaryenGetLocal` which creates an AST node that reads a local. For details on what the AST nodes are, see the wasm spec and Binaryen's core `wasm.h` header.
-   * When creating nodes, you'll need to specific opcode types. Opcodes are numbers that are generated by e.g. `BinaryenAbs()` for `Abs` (absolute value). These are function calls so that you don't need to use the C header if you don't want to. Their values are fixed so you can cache the output into a variable, if you want, for performance.
-   * You'll also create literal values for constants, using e.g. `BinaryenLiteralInt32()` to get a literal representing a number of type `i32`. Literals are passed around by value, they are very small structs.
-  * You can then create the function, passing it the type and the expression which will be its body.
- * Create imports and exports: what the Module receives from the outside, and what it provides. See the wasm spec for more details.
- * Set up memory: you can define static data that will be part of the Module, and will reside in the memory the Module sees when it runs.
- * When you have a full Module, you can perform operations on it, like
-  * Validate it, to check for any errors. It's helpful to validate during development and debugging, and we don't do it automatically (as it can take noticeable time), so except in stable production builds it's best to validate as soon as the module is complete, and before saving it or optimizing it, etc.
-  * Print it for debugging purposes.
-  * Write the module into a buffer. That binary data is the final WebAssembly code, that you can run in a browser.
- * Modules must be cleaned up when you are finished with them, using `BinaryenModuleDispose`. That frees the Module and everything on it (i.e. the Module is the only thing you need to worry about memory management for).
+* Create a Module. A Module represents a WebAssembly module. It will contain code and data.
+* Create functions.
+ * Each function needs a type: what type parameters it receives, and what type it returns.
+ * The code in the function. You can create expressions using the creator functions like `BinaryenGetLocal` which creates an AST node that reads a local. For details on what the AST nodes are, see the wasm spec and Binaryen's core `wasm.h` header.
+  * When creating nodes, you'll need to specific opcode types. Opcodes are numbers that are generated by e.g. `BinaryenAbs()` for `Abs` (absolute value). These are function calls so that you don't need to use the C header if you don't want to. Their values are fixed so you can cache the output into a variable, if you want, for performance.
+  * You'll also create literal values for constants, using e.g. `BinaryenLiteralInt32()` to get a literal representing a number of type `i32`. Literals are passed around by value, they are very small structs.
+ * You can then create the function, passing it the type and the expression which will be its body.
+* Create imports and exports: what the Module receives from the outside, and what it provides. See the wasm spec for more details.
+* Set up memory: you can define static data that will be part of the Module, and will reside in the memory the Module sees when it runs.
+* When you have a full Module, you can perform operations on it, like
+ * Validate it, to check for any errors. It's helpful to validate during development and debugging, and we don't do it automatically (as it can take noticeable time), so except in stable production builds it's best to validate as soon as the module is complete, and before saving it or optimizing it, etc.
+ * Print it for debugging purposes.
+ * Write the module into a buffer. That binary data is the final WebAssembly code, that you can run in a browser.
+* Modules must be cleaned up when you are finished with them, using `BinaryenModuleDispose`. That frees the Module and everything on it (i.e. the Module is the only thing you need to worry about memory management for).
 
 For a complete example of a compiler using the C API, look at the [mir2wasm](https://github.com/brson/mir2wasm/) project, which compiles Rust into WebAssembly.
 
@@ -102,12 +102,12 @@ As mentioned earlier, Binaryen's native IR is an AST, but it can also receive in
 
 To do so, use the CFG/Relooper part of the C API, as follows:
 
- * Create a Relooper instance with `RelooperCreate()`.
- * Create basic blocks with `RelooperAddBlock()`. The contents of a basic block is a Binaryen expression! In other words, it can be anything in the WebAssembly AST. And that content is not touched when relooping, we just add necessary things around it (loops, ifs, etc.). The one thing you should avoid is control flow in the bodies of blocks - it's actually ok to have internal control flow if you want that, but if you branch outside, that can't work. (However, you probably don't want that anyhow since you're using the relooper to generate control flow for you!) In the simple case where you have just straightline code in your basic blocks, you can create an AST Block (using `BinaryenBlock()`) with the list of instructions on it.
- * Create branches between blocks, using `RelooperAddBranch()`. A branch goes from one block to another, if a condition occurs. The condition is a regular Binaryen expression, which should be an `i32` (for example, you might create an expression that compares a local to a specific value, and the branch would be taken if that is true). The condition can also be NULL, and the branches out of a block should always contain exactly one such branch, which functions as the default: if no other condition is true, we take that route.
-  * If a block has no outgoing branches, the Relooper assumes you created a terminator in the contents of the block. That is, the contents should end in a `return` (with or without a value, as appropriate for the function) or an `unreachable` or something else that will prevent control flow from continuing. The Relooper can't do this for you, as it doesn't know how you want execution to stop (note that it's also hard to warn about this, as you may call an import from JS that you know will throw - so the IR the Relooper sees may not even contain a terminator). If you forget to add a terminating instruction, you may see odd behavior - control flow may flow into whichever basic block happens to appear right after that one.
-  * You can also put code on a branch. The code happens as the branch is taken, before we reach the target. This is useful for implementing phis, if your compiler has them.
- * Finally, after creating your blocks and branches, just call `RelooperRenderAndDispose()`. That will reloop the code and return a Binaryen expression which contains all those basic blocks and branches, properly structured. (This call will also dispose of the Relooper instance, and you don't need to worry about memory management.)
+* Create a Relooper instance with `RelooperCreate()`.
+* Create basic blocks with `RelooperAddBlock()`. The contents of a basic block is a Binaryen expression! In other words, it can be anything in the WebAssembly AST. And that content is not touched when relooping, we just add necessary things around it (loops, ifs, etc.). The one thing you should avoid is control flow in the bodies of blocks - it's actually ok to have internal control flow if you want that, but if you branch outside, that can't work. (However, you probably don't want that anyhow since you're using the relooper to generate control flow for you!) In the simple case where you have just straightline code in your basic blocks, you can create an AST Block (using `BinaryenBlock()`) with the list of instructions on it.
+* Create branches between blocks, using `RelooperAddBranch()`. A branch goes from one block to another, if a condition occurs. The condition is a regular Binaryen expression, which should be an `i32` (for example, you might create an expression that compares a local to a specific value, and the branch would be taken if that is true). The condition can also be NULL, and the branches out of a block should always contain exactly one such branch, which functions as the default: if no other condition is true, we take that route.
+ * If a block has no outgoing branches, the Relooper assumes you created a terminator in the contents of the block. That is, the contents should end in a `return` (with or without a value, as appropriate for the function) or an `unreachable` or something else that will prevent control flow from continuing. The Relooper can't do this for you, as it doesn't know how you want execution to stop (note that it's also hard to warn about this, as you may call an import from JS that you know will throw - so the IR the Relooper sees may not even contain a terminator). If you forget to add a terminating instruction, you may see odd behavior - control flow may flow into whichever basic block happens to appear right after that one.
+ * You can also put code on a branch. The code happens as the branch is taken, before we reach the target. This is useful for implementing phis, if your compiler has them.
+* Finally, after creating your blocks and branches, just call `RelooperRenderAndDispose()`. That will reloop the code and return a Binaryen expression which contains all those basic blocks and branches, properly structured. (This call will also dispose of the Relooper instance, and you don't need to worry about memory management.)
 
 Note that the relooper output is not optimized by default: you will see redundant blocks and so forth. If you optimize your code (using `BinaryenModuleOptimize()`) then you should see nice control flow.
 
