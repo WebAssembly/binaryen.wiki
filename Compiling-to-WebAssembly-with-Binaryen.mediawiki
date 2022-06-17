@@ -1,12 +1,12 @@
 This page explains how you can write a compiler to WebAssembly using Binaryen. First, let's get some FAQs out of the way.
 
-## Why compile to WebAssembly?
+# Why compile to WebAssembly?
 
 WebAssembly is a cross-browser standard for executable code. By compiling to it, you can run your code on the web, without plugins.
 
 As well as working in browsers, WebAssembly also works as a general-purpose cross-platform binary format. For example, you can use standalone WebAssembly runtimes and the upcoming WASI system interface to create CLI applications. 
 
-## Why compile to WebAssembly using Binaryen?
+# Why compile to WebAssembly using Binaryen?
 
 There are already a few ways to compile to WebAssembly, and more will probably appear. Different approaches can have different benefits and tradeoffs. Specifically, Binaryen aims to be
 
@@ -33,7 +33,7 @@ In addition, Binaryen's IR is designed to be lightweight and fast:
 
 Note that we said Binaryen uses WebAssembly as its *main* IR. Binaryen already has optional support for a more CFG-style input IR as well, for convenience; others may follow, but a fast one-IR path will remain.
 
-## What do I need to have in order to use Binaryen to compile to WebAssembly?
+# What do I need to have in order to use Binaryen to compile to WebAssembly?
 
 Binaryen expects input that is generally compatible with being compiled to WebAssembly. Specifically, you should be able to emit data for it in the following form:
 
