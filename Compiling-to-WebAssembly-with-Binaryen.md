@@ -123,6 +123,10 @@ See `BinaryenSetAPITracing` in `binaryen-c.h` for more details. There is also an
 
 C++ is what Binaryen is written in, and you can extend it in that language. Note though that the C API is likely going to be more stable, as internal APIs may change.
 
+## Catching fatal errors
+
+The Binaryen tools handle many errors, including some common I/O errors, by immediately exiting. This behavior applies to some of the APIs that users of Binaryen as a library might call. When Binaryen encounters such an error it calls the [`Fatal`](https://github.com/WebAssembly/binaryen/blob/22f0f3ae45c9dc7d091282974d013ab340754b6e/src/support/utilities.h#L65) type, which performs the early exit. It is possible to change this behavior at compile time by defining `THROW_ON_FATAL`, in which case `Fatal` will throw a `std::runtime_error` that clients can catch.
+
 # Running the generated WebAssembly
 
 The end result of compilation is a WebAssembly binary. You can run that in a browser, giving it its imports, and receiving and calling its exports. That's all there is to it.
