@@ -17,10 +17,10 @@ To define the outside, you write a JSON-like file such as this:
   }, 
 ] 
 ```
-This declares something with the name `outside`. That thing is a root, which means `wasm-metadce` will never remove it. And it refers to `export-foo`, which is then declared as the export of `foo` from the wasm module. You can then run
+This first declares something with the name `outside`. That thing is a root, which means `wasm-metadce` will never remove it. And it refers to `export-foo`, which is then declared as the export of `foo` from the wasm module. You can then run
 
 ```
-bin/wasm-metadce input.wasm --graph-file graph.json -o output.wasm
+wasm-metadce input.wasm --graph-file graph.json -o output.wasm
 ```
 
 That will load the `input.wasm`, run DCE, and then write the output. What will happen during the DCE is that there is a single root, `outside`, which refers to the export `foo`, and as a result we will keep that wasm export alive and anything it can refer to. All other exports and all other code not referred to will be removed from the wasm file. For example, if you started with this file:
