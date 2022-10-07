@@ -69,4 +69,4 @@ unused: func$quux$2
 
 That is the one export and two functions that we could remove. As they are inside the wasm, `wasm-metadce` already removed them for us, but if the list of now-unused things contains things on the outside then in Emscripten's case those would be JS things that it can optimize away.
 
-Similarly, `wasm-metadce` can be used to DCE across a pair of wasm modules, or a set: Just create a proper graph JSON file and run `wasm-metadce`.
+Similarly, `wasm-metadce` can be used to DCE across a pair of wasm modules, or a set: Just create a proper graph JSON file and run `wasm-metadce`. That will DCE on the first module and inform you of what can be removed from the others, for which you can create a new graph file and run `wasm-metadce` again to DCE them as well. The key idea is that the first invocation of `wasm-metadce` is given the entire graph of everything and so it can find all the things that can be removed.
