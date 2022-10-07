@@ -54,3 +54,19 @@ Then `wasm-metadce` will emit this:
 ```
 
 Only the export we wanted remains, and only things it refers to.
+
+# Cycles
+
+As mentioned before, `wasm-metadce` can even remove cycles between the wasm and the outside, and long chains of dependencies that enter and exit the wasm, etc. etc.
+
+Emscripten, for example, [uses that](https://hacks.mozilla.org/2018/01/shrinking-webassembly-and-javascript-code-sizes-in-emscripten/) to shrink its combined JavaScript + WebAssembly output: It represents the entire JS program outside of the wasm in the graph file, then runs that with the wasm through `wasm-metadce`. Emscripten will then do DCE on the JS as well, using the information `wasm-metadce` provided: it will log out the names of things it inferred are unused, and Emscripten then cleans them up from the JS. In the example above, this will be logged:
+
+```
+unused: export$quux$4
+unused: func$later$3
+unused: func$quux$2
+```
+
+That is the one export and two functions that we could remove. As they are inside the wasm, `wasm-metadce` already removed them for us, but if the list of now-unused things contains things on the outside then in Emscripten's case those would be JS things that it can optimize away.
+
+Similarly, `wasm-metadce` can be used to DCE across a pair of wasm modules, or a set: Just create a proper graph JSON file and run `wasm-metadce`.
