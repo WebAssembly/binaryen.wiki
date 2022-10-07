@@ -23,4 +23,34 @@ This declares something with the name `outside`. That thing is a root, which mea
 bin/wasm-metadce input.wasm --graph-file graph.json -o output.wasm
 ```
 
-That will load the `input.wasm`, run DCE, and then write the output. What will happen during the DCE is that there is a single root, `outside`, which refers to the export `foo`, and as a result we will keep that wasm export alive and anything it can refer to. All other exports and all other code not referred to will be removed from the wasm file.
+That will load the `input.wasm`, run DCE, and then write the output. What will happen during the DCE is that there is a single root, `outside`, which refers to the export `foo`, and as a result we will keep that wasm export alive and anything it can refer to. All other exports and all other code not referred to will be removed from the wasm file. For example, if you started with this file:
+
+```wat
+(module
+  (func $foo (export "foo")
+    (call $bar)
+  )
+
+  (func $bar)
+
+  (func $quux (export "quux")
+    (call $later)
+  )
+
+  (func $later)
+)
+```
+
+Then `wasm-metadce` will emit this:
+
+```wat
+(module
+  (func $foo (export "foo")
+    (call $bar)
+  )
+
+  (func $bar)
+)
+```
+
+Only the export we wanted remains, and only things it refers to.
