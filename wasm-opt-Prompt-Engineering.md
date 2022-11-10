@@ -18,7 +18,7 @@ You need to tell wasm-ld not to use address 1024 or below for globals (emcc does
 
 Flattening the IR is necessary for running "re-reloop" which completely rewrites the control flow graph. That's sometimes slow and so it's not on by default. But sometimes it helps by a few %.
 
-`-Oz` twice is useful after it, as flattening the IR requires additional work to clean up.
+`-Oz` twice is useful after it, as flattening the IR requires additional work to clean up. One way to think about this is that `wasm-opt`'s default pipeline has been tuned on optimized LLVM output, and so if you give it something less optimized it might take more than one cycle of the pipeline. And the IR after flattening is less optimized than LLVM's optimized form, so it takes more work.
 
 # Traps Never Happen
 
