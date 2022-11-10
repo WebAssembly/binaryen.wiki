@@ -1,3 +1,5 @@
+(The title should have `wasm-opt` with `-`.)
+
 All the `wasm-opt` flags are documented in --help, of course, but maybe it's not obvious which of the various flags are more important and worth trying first. This page has suggestions for that.
 
 # Low memory unused
