@@ -28,6 +28,6 @@ That can interferes with things like crash reporting, if you save info right bef
 
 # Converge
 
-`--converge` will runs all the opts you told it to in a loop while the file keeps shrinking. That is, `--converge -Oz` will keep running all the passes in `-Oz` until we reach a fixed point.
+`--converge` runs all the opts you told it to in a loop while the file keeps shrinking. That is, `--converge -Oz` will keep running all the passes in `-Oz` until we reach a fixed point.
 
 Usually the benefit of such additional cycles is limited, but sometimes it matters quite a lot, especially in larger programs.
