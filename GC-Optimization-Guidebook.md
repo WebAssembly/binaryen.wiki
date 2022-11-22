@@ -9,6 +9,17 @@ This makes Wasm GC much more optimizable, as now we *can* do things like move an
 
 To summarize all that, `wasm-opt -O3` on LLVM output does some useful refining of LLVM's optimizations for Wasm MVP, but on Wasm GC Binaryen can do a lot more and be used as the primary toolchain optimizer. Doing so requires more than just passing `-O3` or such, and that is the topic of the rest of this page.
 
+# Multiple Optimization Passes
+
+`wasm-opt -O3` is enough for LLVM output, as mentioned above, which is already quite optimized. For other code you may want to run the entire Binaryen optimization pipeline more than once, which you can do like this:
+```
+wasm-opt -O3 -O3
+```
+
+each `-O3` not only sets the opt level to 3 but also asks the tool to run the full optimization pipeline, and so it can be specified more than once (this is different than the UI for gcc and clang). The same holds for `-Os` etc.
+
+If your compiler has not done much general-purpose optimizations before Binaryen runs on it, you may want several rounds of optimization. For exampe, J2Wasm uses 6 or so, at the time of writing this doc.
+
 # GUFA
 
 The Grand Unified Flow Analysis is an optimization that scans the entire program and makes inferences about what content can appear where. This can help MVP content, but really shines on GC because it infers a lot about types, in particular, it can find when a location must contain a constant, which can lead to devirtualization, a crucial optimization.
@@ -19,7 +30,7 @@ GUFA is a heavyweight optimization and not run by default. You run it manually w
 * `-O3 --gufa -O3 -O3`
 * `-O3 --gufa -O3 --gufa -O3`
 
-etc. Note that `wasm-opt -O3 -O3` not only sets the opt level to 3 but also asks the tool to run the optimization pipeline, and so it can be specified more than once (this is different than the UI for gcc and clang).
+etc. You can also try `-Os` instead of `-O3` etc.
 
 It can be useful to run `--metrics` in the middle, to see the impact of a pass. For example, `wasm-opt --metrics -O3 --metrics` will dump metrics once, then optimize, then dump metrics again. The second dump will contain a diff compared to the last metrics, so you can see stats on the change in the number of each type of instruction.
 
