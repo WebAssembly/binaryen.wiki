@@ -24,7 +24,7 @@ If your compiler has not done much general-purpose optimizations before Binaryen
 
 The Grand Unified Flow Analysis is an optimization that scans the entire program and makes inferences about what content can appear where. This can help MVP content, but really shines on GC because it infers a lot about types, in particular, it can find when a location must contain a constant, which can lead to devirtualization, a crucial optimization.
 
-GUFA is a heavyweight optimization and not run by default. You run it manually with `-O3`. When to run it, and how many times, is worth experimenting with, but you can try things like this:
+GUFA is a heavyweight optimization and not run by default. You run it manually with `--gufa`. When to run it, and how many times, is worth experimenting with, but you can try things like this:
 
 * `-O3 --gufa -O3`: One run of the main optimization pipeline, then GUFA, then another run of the pipeline to take advantage of GUFA's findings.
 * `-O3 --gufa -O3 -O3`
