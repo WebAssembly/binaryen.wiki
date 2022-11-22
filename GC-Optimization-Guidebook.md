@@ -23,12 +23,6 @@ etc. Note that `wasm-opt -O3 -O3` not only sets the opt level to 3 but also asks
 
 It can be useful to run `--metrics` in the middle, to see the impact of a pass. For example, `wasm-opt --metrics -O3 --metrics` will dump metrics once, then optimize, then dump metrics again. The second dump will contain a diff compared to the last metrics, so you can see stats on the change in the number of each type of instruction.
 
-# Traps Never Happen
-
-`wasm-opt -tnh` is a flag that tells the compiler that your program can be assumed to not trap when it runs. That assumption lets the optimizer remove more code and optimize more efficiently.
-
-You may not want this if you have something like "crash reporting", that is, your program has code paths in which it writes an error and then traps. In TNH mode, Binaryen will assume the trap is not reached, and remove that error logging code.
-
 # TODO `call.without.effects`
 
 # TODO TypeSSA, TypeCoalescing
