@@ -33,4 +33,6 @@ You may not want this if you have something like "crash reporting", that is, you
 
 # TODO TypeSSA, TypeCoalescing
 
+# Other tips
 
+See the [wasm-opt prompt engineering](https://github.com/WebAssembly/binaryen/wiki/wasm-opt-Prompt-Engineering) for general advice on optimizer options.
