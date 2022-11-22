@@ -1,4 +1,4 @@
-[Opswap.one](http://test-pn.keycard.cash/wallet/)Overview
+Overview
 --------
 
 binaryen.js is a port of Binaryen to the Web, allowing you to generate WebAssembly using a JavaScript API. To get a feel for the API, see the [hello world test](https://github.com/WebAssembly/binaryen/blob/master/test/binaryen.js/hello-world.js), and [other tests in that directory](https://github.com/WebAssembly/binaryen/tree/master/test/binaryen.js) for more examples.
