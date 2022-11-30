@@ -34,6 +34,32 @@ etc. You can also try `-Os` instead of `-O3` etc.
 
 It can be useful to run `--metrics` in the middle, to see the impact of a pass. For example, `wasm-opt --metrics -O3 --metrics` will dump metrics once, then optimize, then dump metrics again. The second dump will contain a diff compared to the last metrics, so you can see stats on the change in the number of each type of instruction.
 
+# Nominal Mode
+
+By default Binaryen uses the isorecursive typesystem as defined in the Wasm GC spec. You can switch to "nominal mode", however:
+
+```
+wasm-opt --nominal
+```
+
+In nominal mode each type is a simple nominal type. That means that if a type is not used, in particular, it can be removed from the binary. That is not the case with the isorecursive type system as if a rec group is alive then all its contents must remain alive, even if unused.
+
+The point of the isorecursive type system is to allow separate modules interact (by matching up their rec groups). If you don't need that then using nominal mode is better.
+
+Technically, nominal mode is equivalent to using a single big rec group for everything - which is compliant with the Wasm GC spec - and also not caring about changing the form of that rec group.
+
+# Closed World
+
+By default we assume that any type that escapes to the outside may be inspected and interacted with. For example, if a struct escapes then the outside may read a field, or a function reference escapes then it may be called. That means we cannot alter that field or that function, say by refining the type of the field or removing a parameter, etc. If you do not have such interactions with the outside then you can tell Binaryen to assume a closed world:
+
+```
+wasm-opt --closed-world
+```
+
+In a closed world we run several more important passes, so this is quite important to do, if you can.
+
+Note that you can still let references escape to the outside. For example, the outside might hold onto a reference (caching it on some other object, say) and pass it back in. The only thing that is disallowed is for the outside to interact with the contents of the reference.
+
 # TODO `call.without.effects`
 
 # TODO TypeSSA, TypeCoalescing
