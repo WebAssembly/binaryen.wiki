@@ -44,7 +44,7 @@ wasm-opt --nominal
 
 In nominal mode each type is a simple nominal type. That means that if a type is not used, in particular, it can be removed from the binary. That is not the case with the isorecursive type system as if a rec group is alive then all its contents must remain alive, even if unused.
 
-The point of the isorecursive type system is to allow separate modules interact (by matching up their rec groups). If you don't need that then using nominal mode is better.
+The point of the isorecursive type system is to allow separate modules to interact (by matching up their rec groups). If you don't need that then using nominal mode is better.
 
 Technically, nominal mode is equivalent to using a single big rec group for everything - which is compliant with the Wasm GC spec - and also not caring about changing the form of that rec group.
 
@@ -56,7 +56,7 @@ By default we assume that any type that escapes to the outside may be inspected 
 wasm-opt --closed-world
 ```
 
-In a closed world we run several more important passes, so this is quite important to do, if you can.
+In a closed world we run several more important passes, and some other passes become more effective, so this is quite important to do, if you can.
 
 Note that you can still let references escape to the outside. For example, the outside might hold onto a reference (caching it on some other object, say) and pass it back in. The only thing that is disallowed is for the outside to interact with the contents of the reference.
 
