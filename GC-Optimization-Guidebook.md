@@ -78,6 +78,8 @@ Alternatively, if your toolchain already emits very refined types (already using
 
 As with earlier suggestions, it is a good idea to experiment with various options in terms of the order and number of optimization cycles that you run.
 
+# Monomorphization
+
 # TODO `call.without.effects`
 
 # Other tips
