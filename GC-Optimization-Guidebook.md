@@ -18,7 +18,7 @@ wasm-opt -O3 -O3
 
 each `-O3` not only sets the opt level to 3 but also asks the tool to run the full optimization pipeline, and so it can be specified more than once (this is different than the UI for gcc and clang). The same holds for `-Os` etc.
 
-If your compiler has not done much general-purpose optimizations before Binaryen runs on it, you may want several rounds of optimization. For exampe, J2Wasm uses 6 or so, at the time of writing this doc.
+If your compiler has not done much general-purpose optimizations before Binaryen runs on it, you may want several rounds of optimization. For example, J2Wasm uses 6 or so, at the time of writing this doc.
 
 # GUFA
 
