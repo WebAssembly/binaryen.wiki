@@ -60,10 +60,26 @@ In a closed world we run several more important passes, and some other passes be
 
 Note that you can still let references escape to the outside. For example, the outside might hold onto a reference (caching it on some other object, say) and pass it back in. The only thing that is disallowed is for the outside to interact with the contents of the reference.
 
-# TODO `call.without.effects`
+# TypeSSA, TypeMerging
 
-# TODO TypeSSA, TypeCoalescing
+The Binaryen optimizer has many passes that do type-based inference. For example, if a type's field is only ever written a single value, then we can infer the result in all reads of that field in the entire program (which is the case for things like vtables in J2Wasm, for example). Such type-based optimization gets more powerful the more refined the type information is: it is better to use different types as much as possible rather than reusing the same type in many contexts. Binaryen has two optimizations that can help here: TypeSSA which "splits" types, defining a new type at each `struct.new` basically, and `TypeMerging` which "coalesces" types, finding different types that do not actually need to be different and then folding them together.
+
+The general idea is that you want to split types as much as possible, then run optimizations, and then merge them at the end. The merge is useful because unnecessarily split types add size to the binary, but it is important to do it at the end because after the merge the optimizer can do less things.
+
+For example, you can try this:
+
+```
+wasm-opt --type-ssa -O3 -O3 --merge-types -O3
+```
+
+That is, split types, then optimize twice, then merge, then optimize again. (The last optimization pass can sometimes do a little more work after merging, as once types are merged sometimes functions who now have identical types can be merged.)
+
+Alternatively, if your toolchain already emits very refined types (already using a new type in every location that makes sense) then you can omit the `--type-ssa` pass.
+
+As with earlier suggestions, it is a good idea to experiment with various options in terms of the order and number of optimization cycles that you run.
+
+# TODO `call.without.effects`
 
 # Other tips
 
-See the [wasm-opt prompt engineering](https://github.com/WebAssembly/binaryen/wiki/wasm-opt-Prompt-Engineering) for general advice on optimizer options.
+See the **[main wasm-opt prompt engineering page](https://github.com/WebAssembly/binaryen/wiki/wasm-opt-Prompt-Engineering)** for general advice on optimizer options.
