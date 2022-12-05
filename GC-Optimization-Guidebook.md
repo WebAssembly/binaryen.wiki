@@ -80,6 +80,20 @@ As with earlier suggestions, it is a good idea to experiment with various option
 
 # Monomorphization
 
+Binaryen can monomorphize functions based on their calls, that is, if a function has two callers it can create two duplicate functions, one for each caller. If each caller passes in a constant or a refined type, for example, then we can then specialize each of the new functions accordingly. This type of optimization happens automatically when inlining, but monomorphization is needed for cases where inlining does not occur.
+
+To monomorphize, use
+```
+wasm-opt --monomorphize
+```
+
+There is also `--monomorphize-always` which runs more quickly, but it does not try to reason about where monomorphization will work best, and so it can increase code size quite a lot. Even normal `--monomorphize` will add to size in most cases, however, so you should experiment to see if the tradeoff is worth it. Note that you should run the full optimization pipeline after monomorphization as it can reduce the code size cost (by re-merging functions), and it can propagate the benefits of monomorphization onward. For example, a sequence you might try is to optimize both before and after:
+
+```
+wasm-opt -O3 --monomorphize -O3
+```
+
+
 # TODO `call.without.effects`
 
 # Other tips
