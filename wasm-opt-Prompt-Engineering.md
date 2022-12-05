@@ -2,7 +2,7 @@
 
 All the `wasm-opt` flags are documented in `--help`, of course, but maybe it's not obvious which of the various flags are more important and worth trying first. This page has suggestions for that.
 
-There is also a special page for [Wasm GC](https://github.com/WebAssembly/binaryen/wiki/GC-Optimization-Guidebook), which has many more considerations.
+There is also a **special page for [Wasm GC](https://github.com/WebAssembly/binaryen/wiki/GC-Optimization-Guidebook)**, which has many more considerations.
 
 # Low memory unused
 
