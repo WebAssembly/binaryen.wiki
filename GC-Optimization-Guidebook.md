@@ -69,7 +69,7 @@ The general idea is that you want to split types as much as possible, then run o
 For example, you can try this:
 
 ```
-wasm-opt --type-ssa -O3 -O3 --merge-types -O3
+wasm-opt --type-ssa -O3 -O3 --type-merging -O3
 ```
 
 That is, split types, then optimize twice, then merge, then optimize again. (The last optimization pass can sometimes do a little more work after merging, as once types are merged sometimes functions who now have identical types can be merged.)
