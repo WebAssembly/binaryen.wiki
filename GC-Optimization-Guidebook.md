@@ -78,6 +78,8 @@ Alternatively, if your toolchain already emits very refined types (already using
 
 As with earlier suggestions, it is a good idea to experiment with various options in terms of the order and number of optimization cycles that you run.
 
+* TypeSSA helps GUFA, as it provides more types for GUFA to reason about, so you may want to run GUFA between TypeSSA and TypeMerging.
+
 # Monomorphization
 
 Binaryen can monomorphize functions based on their calls, that is, if a function has two callers it can create two duplicate functions, one for each caller. If each caller passes in a constant or a refined type, for example, then we can then specialize each of the new functions accordingly. This type of optimization happens automatically when inlining, but monomorphization is needed for cases where inlining does not occur.
