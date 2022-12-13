@@ -60,6 +60,8 @@ In a closed world we run several more important passes, and some other passes be
 
 Note that you can still let references escape to the outside. For example, the outside might hold onto a reference (caching it on some other object, say) and pass it back in. The only thing that is disallowed is for the outside to interact with the contents of the reference.
 
+Note that the meaning of "closed world" is a little subtle, since the module can still have imports and exports. For more details see the documentation on the `closedWorld` flag in [pass.h](https://github.com/WebAssembly/binaryen/blob/main/src/pass.h).
+
 # TypeSSA, TypeMerging
 
 The Binaryen optimizer has many passes that do type-based inference. For example, if a type's field is only ever written a single value, then we can infer the result in all reads of that field in the entire program (which is the case for things like vtables in J2Wasm, for example). Such type-based optimization gets more powerful the more refined the type information is: it is better to use different types as much as possible rather than reusing the same type in many contexts. Binaryen has two optimizations that can help here: `TypeSSA` which "splits" types, defining a new type at each `struct.new` basically, and `TypeMerging` which "coalesces" types, finding different types that do not actually need to be different and then folding them together.
