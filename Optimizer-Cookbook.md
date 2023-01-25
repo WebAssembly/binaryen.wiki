@@ -31,3 +31,15 @@ That can interferes with things like crash reporting, if you save info right bef
 `--converge` runs all the opts you told it to in a loop while the file keeps shrinking. That is, `--converge -Oz` will keep running all the passes in `-Oz` until we reach a fixed point.
 
 Usually the benefit of such additional cycles is limited, but sometimes it matters quite a lot, especially in larger programs.
+
+# Customizing the pipeline using pass skipping
+
+`--skip-pass=foo` will skip the pass `foo` in the optimizer's normal pipeline. For example,
+
+```
+wasm-opt -O3 --skip-pass=coalesce-locals
+```
+
+will skip `coalesce-locals`, which normally is run at least once in `-O3`.
+
+In general this should not be needed, but in some cases it can be useful. For example, if want to optimize but not coalesce locals, perhaps because you will run some analysis or custom operation on them later, then skipping `coalesce-locals` as just shown might help.
