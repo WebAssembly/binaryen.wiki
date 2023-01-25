@@ -42,4 +42,4 @@ wasm-opt -O3 --skip-pass=coalesce-locals
 
 will skip `coalesce-locals`, which normally is run at least once in `-O3`.
 
-In general this should not be needed, but in some cases it can be useful. For example, if want to optimize but not coalesce locals, perhaps because you will run some analysis or custom operation on them later, then skipping `coalesce-locals` as just shown might help.
+In general this should not be needed as the normal optimization pipeline does the right thing. But in some cases it can be useful to skip specific passes, for example, imagine that you want to optimize but not coalesce locals, perhaps because you will run some analysis or custom operation on them later, then skipping `coalesce-locals` as just shown might help.
