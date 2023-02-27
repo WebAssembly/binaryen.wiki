@@ -6,7 +6,7 @@ In more practical terms, `wasm-opt -O3` on LLVM output does some useful refining
 
 # Multiple Optimization Passes
 
-`wasm-opt -O3` is enough for LLVM output, as mentioned above, which is already quite optimized. For other code you may want to run the entire Binaryen optimization pipeline more than once, which you can do like this:
+`wasm-opt -O3` is enough for LLVM output, as mentioned above, which LLVM emits in an already quite optimized form. For other code you may want to run the entire Binaryen optimization pipeline more than once, which you can do like this:
 ```
 wasm-opt -O3 -O3
 ```
