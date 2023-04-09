@@ -1,8 +1,8 @@
-As mentioned in the **[optimizer cookbook](https://github.com/WebAssembly/binaryen/wiki/Optimizer-Cookbook)**, historically Binaryen's primary optimization pipeline has been optimized on LLVM output. That is, when you do `wasm-opt -O3` then you get a useful set of optimizations to run on something `clang`/`rustc`/etc. emitted at `-O3`. **Wasm GC languages may benefit from a different set of optimizations**, primarily because such languages generally do *not* use LLVM (e.g., Java, Dart, etc.), so the "shape" of the Wasm they emit is different, and different Binaryen optimizations may work better.
+As mentioned in the **[optimizer cookbook](https://github.com/WebAssembly/binaryen/wiki/Optimizer-Cookbook)**, historically, Binaryen's primary optimization pipeline has been optimized on LLVM output. That is, when you do `wasm-opt -O3` then you get a useful set of optimizations to run on something `clang`/`rustc`/etc. emitted at `-O3`. **Wasm GC languages may benefit from a different set of optimizations**, primarily because such languages generally do *not* use LLVM (e.g., Java, Kotlin, Dart, etc.), so the "shape" of the Wasm they emit is different, and different Binaryen optimizations may work better.
 
-In addition to the fact that LLVM is often not used, **Wasm GC is fundamentally different from Wasm MVP in the sense that it is much closer to a true IR for optimization**. Wasm GC is an IR with explicit allocations, explicit function pointers, etc., which means Binaryen can do a lot more optimizations. So while Binaryen was limited in how it could optimize Wasm MVP content, it can be used a general-purpose optimizer for Wasm GC.
+In addition to the fact that LLVM is often not used, **Wasm GC is fundamentally different from Wasm MVP in the sense that it is much closer to a true IR for optimization**. Wasm GC is an IR with explicit allocations, explicit function pointers, etc., which means Binaryen can do a lot more optimizations. So while Binaryen was limited in how it could optimize Wasm MVP content, it can be used as a general-purpose optimizer for Wasm GC.
 
-In more practical terms, `wasm-opt -O3` on LLVM output does some useful refining of LLVM's optimizations for Wasm MVP, but on Wasm GC we can do a lot more, and Binaryen can be used as the primary optimizer component in a toolchain. But to fully benefit from Binaryen's optimizations in that situation we need to do more than just pass `-O3`. That is the topic of the rest of this page.
+In more practical terms, `wasm-opt -O3` on LLVM output does some useful refining of LLVM's optimizations for Wasm MVP, but on Wasm GC we can do a lot more, and Binaryen can be used as the primary optimizer component in a toolchain. But to fully benefit from Binaryen's optimizations in that situation, we need to do more than just pass `-O3`. That is the topic of the rest of this page.
 
 # Multiple Optimization Passes
 
@@ -13,7 +13,7 @@ wasm-opt -O3 -O3
 
 each `-O3` not only sets the opt level to 3 but also asks the tool to run the full optimization pipeline, and so it can be specified more than once (this is different than the UI for gcc and clang). The same holds for `-Os` etc.
 
-If your compiler has not done much general-purpose optimizations before Binaryen runs on it, you may want several rounds of optimization. For example, J2Wasm uses 6 or so, at the time of writing this doc.
+If your compiler has not done many general-purpose optimizations before Binaryen runs on it, you may want several rounds of optimization. For example, J2Wasm uses 6 or so, at the time of writing this doc.
 
 # GUFA
 
