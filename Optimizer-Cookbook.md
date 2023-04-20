@@ -32,6 +32,20 @@ That can interferes with things like crash reporting, if you save info right bef
 
 Usually the benefit of such additional cycles is limited, but sometimes it matters quite a lot, especially in larger programs.
 
+# Global effects
+
+Most passes look at a single function at a time, and when they see any call of another function they assume it can have arbitrary effects. Computing global effects lets the optimizer do better, by computing each function's effects and then using that. For example, if a function just returns an integer then it does not have any effects, and the optimize will be able to move a `local.set` past such a call.
+
+To do this, use something like the following:
+
+```
+wasm-opt --generate-global-effects -O3
+```
+
+`--generate-global-effects` computes the effects, which will then be used in later passes. This is not automatically recomputed, so you can add more invocations of it as needed.
+
+Note that the logic assumes that optimization passes only *decrease* effects. That is what makes it correct to not automatically recompute effects during and after each pass. As normal optimization passes keep the behavior of the code identical, that means that no effects are added (but perhaps some might be removed, e.g. if they were in code we realize is dead). The only danger here is if you run a custom pass that adds effects, like the logging instrumentation passes.
+
 # Customizing the pipeline using pass skipping
 
 `--skip-pass=foo` will skip the pass `foo` in the optimizer's normal pipeline. For example,
