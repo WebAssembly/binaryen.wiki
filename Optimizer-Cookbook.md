@@ -82,4 +82,4 @@ To enable this, use the partial inlining flag:
 wasm-opt --partial-inlining-ifs=1 [..]
 ```
 
-The number is the number of ifs to potentially inline (a sequence of them can also be handled and not just a single one).
+The number is the number of ifs to potentially inline (a sequence of them can also be handled and not just a single one; values in the range of `1-4` might be worth experimenting with).
