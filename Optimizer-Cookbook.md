@@ -6,7 +6,7 @@ There is also a **special page for [Wasm GC](https://github.com/WebAssembly/bina
 
 `--low-memory-unused` is a flag (not a pass) which means "addresses below 1024 are unused", which avoids load/store ptr overflows in situations that prevent certain optimizations. Specifically it can fold added constants into load/store offsets, which are smaller and more efficient.
 
-You need to tell wasm-ld not to use address 1024 or below for globals (emcc does it automatically) for that to be safe.
+You need to tell wasm-ld not to use address 1024 or below for globals (`emcc` does it automatically) for that to be safe.
 
 # GUFA
 
@@ -57,3 +57,29 @@ wasm-opt -O3 --skip-pass=coalesce-locals
 will skip `coalesce-locals`, which normally is run at least once in `-O3`.
 
 In general this should not be needed as the normal optimization pipeline does the right thing. But in some cases it can be useful to skip specific passes, for example, imagine that you want to optimize but not coalesce locals, perhaps because you will run some analysis or custom operation on them later, then skipping `coalesce-locals` as just shown might help.
+
+# Partial inlining
+
+Sometimes it does not make sense to inline an entire function, but inlining part of it can still help. Imagine that a function looks like this:
+```js
+function foo(x) {
+  if (!x) return;
+  // ..lots of heavy work..
+}
+```
+If that early return is hit often then it might be useful to inline that `if`, but not the rest of the work. That is, callers can do the check in-line, and only call the heavy work section if needed:
+```js
+foo(x);
+
+// partial inlining =>
+
+if (x) {
+  foo_heavy_work(x);
+}
+```
+To enable this, use the partial inlining flag:
+```
+wasm-opt --partial-inlining-ifs=1 [..]
+```
+
+The number is the number of ifs to potentially inline (a sequence of them can also be handled and not just a single one).
