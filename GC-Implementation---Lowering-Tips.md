@@ -23,7 +23,9 @@ The most optimizable form for such data structures is to put them in immutable g
 
 Note how the vtable field on the object is immutable as well. In this form, the optimizer can easily see what is being called when it can infer enough about the type of a reference. That is, if we can infer that a reference points to `(ref $Foo)` above (and not a subtype or supertype) then if we call the second item from the vtable, we can optimize to a static call to function `$B`.
 
-(The optimizer will infer immutability when it sees no sets, but it is still good to emit fields as immutable yourself - that way you'd get an error if there is a bad set of the field.)
+The optimizer will infer immutability when it sees no sets, but it is still good to emit fields as immutable yourself - that way you'd get an error if there is a bad set of the field.
+
+The optimizer will refine fields when it can (depending on subtypes etc.), but like immutability it is best to use the most precise types you can. In the example above, the class has its own vtable type, for example, which has specific function types in it.
 
 # Boxing
 
