@@ -1,5 +1,30 @@
 The [GC optimization cookbook](GC-Optimization-Guidebook) has useful suggestions for how to optimize WasmGC code effectively using Binaryen, in terms of which passes and optimizations to run. This page focuses on how to emit efficient WasmGC code from a compiler that Binaryen can optimize well.
 
+# Vtables and ITables
+
+The most optimizable form for such data structures is to put them in immutable globals with immutable fields, like this:
+```wat
+(struct $Foo (field $vtable (ref $vtable.Foo)) ..)
+
+(struct $vtable.Foo (field $func1 (ref $funcTypeX)) (field $func2 (ref $funcTypeY)) ..)
+
+(global $vtable.Foo
+  (struct.new $vtable.Foo
+    (ref.func $A)
+    (ref.func $B)
+    (ref.func $C)
+  )
+)
+
+(struct.new $Foo
+  (global.get $vtable.Foo)
+)
+```
+
+Note how the vtable field on the object is immutable as well. In this form, the optimizer can easily see what is being called when it can infer enough about the type of a reference. That is, if we can infer that a reference points to `(ref $Foo)` above (and not a subtype or supertype) then if we call the second item from the vtable, we can optimize to a static call to function `$B`.
+
+(The optimizer will infer immutability when it sees no sets, but it is still good to emit fields as immutable yourself - that way you'd get an error if there is a bad set of the field.)
+
 # Boxing
 
 The Binaryen optimizer help remove unnecessarily-boxed values in some situations, such as in `Heap2Local` which does escape analysis and replaces a GC allocation with locals. However, in general, boxing is something that the compiler to WasmGC needs to do effectively, because later optimizers (Binaryen and VMs) are limited in what they can do. To see why, first consider the simple situation:
