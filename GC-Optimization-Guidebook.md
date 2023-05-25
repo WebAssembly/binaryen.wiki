@@ -4,6 +4,8 @@ In addition to the fact that LLVM is often not used, **Wasm GC is fundamentally 
 
 In more practical terms, `wasm-opt -O3` on LLVM output does some useful refining of LLVM's optimizations for Wasm MVP, but on Wasm GC we can do a lot more, and Binaryen can be used as the primary optimizer component in a toolchain. But to fully benefit from Binaryen's optimizations in that situation, we need to do more than just pass `-O3`. That is the topic of the rest of this page.
 
+(You may also be interested in the page on [emitting optimizable WasmGC code from your compiler](GC-Implementation---Lowering-Tips).)
+
 # Multiple Optimization Passes
 
 `wasm-opt -O3` is enough for LLVM output, as mentioned above, which LLVM emits in an already quite optimized form. For other code you may want to run the entire Binaryen optimization pipeline more than once, which you can do like this:
