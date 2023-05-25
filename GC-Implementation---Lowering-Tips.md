@@ -1,0 +1,1 @@
+The [GC optimization cookbook](GC-Optimization-Guidebook) has useful suggestions for how to optimize WasmGC code effectively using Binaryen, in terms of which passes and optimizations to run. This page focuses on how to emit efficient WasmGC code from a compiler that Binaryen can optimize well.
