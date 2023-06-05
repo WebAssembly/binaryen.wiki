@@ -31,6 +31,8 @@ etc. You can also try `-Os` instead of `-O3` etc.
 
 It can be useful to run `--metrics` in the middle, to see the impact of a pass. For example, `wasm-opt --metrics -O3 --metrics` will dump metrics once, then optimize, then dump metrics again. The second dump will contain a diff compared to the last metrics, so you can see stats on the change in the number of each type of instruction.
 
+GUFA requires `--closed-world` to run.
+
 # Nominal Mode
 
 By default Binaryen uses the isorecursive typesystem as defined in the Wasm GC spec. You can switch to "nominal mode", however:
