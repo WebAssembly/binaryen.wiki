@@ -31,6 +31,8 @@ etc. You can also try `-Os` instead of `-O3` etc.
 
 It can be useful to run `--metrics` in the middle, to see the impact of a pass. For example, `wasm-opt --metrics -O3 --metrics` will dump metrics once, then optimize, then dump metrics again. The second dump will contain a diff compared to the last metrics, so you can see stats on the change in the number of each type of instruction.
 
+You can also try `--gufa-cast-all` which runs GUFA and adds casts to all the inferences it can make. That is, it will add casts to more refined types that appear in the IR, even if it doesn't see an immediate benefit to that. Later passes can hopefully take advantage of those casts, apply the benefits, and remove casts that end up unhelpful. In practice whether `--gufa` or `--gufa-cast-all` is better will depend on the particular codebase run on, since adding more casts "speculatively" will sometimes work out and sometimes not.
+
 GUFA requires `--closed-world` to run.
 
 # Nominal Mode
