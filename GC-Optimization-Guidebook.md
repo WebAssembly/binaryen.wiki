@@ -110,7 +110,7 @@ Sometimes it can also be useful to do optimization work in between, i.e.
 
 Whether that helps or not will depend on your codebase: opening (unfinalizing) types can make some types identical that were not before, which can have downsides.
 
-Regardless of that, it is always useful to do `--type-finalizing` at the very end of your optimization pipeline, as that will mark as many things final as possible, which can improve runtime speed.
+Regardless of that, it is always useful to do `--type-finalizing` at the very end of your optimization pipeline, as that will mark as many things final as possible, which can improve runtime speed. (`wasm-opt` does not finalize itself, because it doesn't know where the end of your pipeline is - you might intend to do more work later. So you must manually apply this pass yourself.)
 
 
 # TODO `call.without.effects`
