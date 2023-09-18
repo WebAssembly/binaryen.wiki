@@ -98,5 +98,19 @@ There is also `--monomorphize-always` which runs more quickly, but it does not t
 wasm-opt -O3 --monomorphize -O3
 ```
 
+# Type Finalizing
+
+You can make Binaryen recompute the final state of types (that is, whether the type is final or not - a final type cannot have subtypes) using `--type-unfinalizing --type-finalizing`. The first of those makes all (private) types non-final ("open"), and the second makes all (private) types final when we can, that is, when they have no subtypes.
+
+Sometimes it can also be useful to do optimization work in between, i.e.
+
+```
+--type-unfinalizing -O3 --type-finalizing
+```
+
+Whether that helps or not will depend on your codebase: opening (unfinalizing) types can make some types identical that were not before, which can have downsides.
+
+Regardless of that, it is always useful to do `--type-finalizing` at the very end of your optimization pipeline, as that will mark as many things final as possible, which can improve runtime speed.
+
 
 # TODO `call.without.effects`
