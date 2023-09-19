@@ -112,5 +112,6 @@ Whether that helps or not will depend on your codebase: opening (unfinalizing) t
 
 Regardless of that, it is always useful to do `--type-finalizing` at the very end of your optimization pipeline, as that will mark as many things final as possible, which can improve runtime speed. (`wasm-opt` does not finalize itself, because it doesn't know where the end of your pipeline is - you might intend to do more work later. So you must manually apply this pass yourself.)
 
+One particular area that unfinalizing can help is before TypeSSA. TypeSSA will not create subtypes of final types (since that is not allowed), so first making as many types non-final as possible allows more work to be done.
 
 # TODO `call.without.effects`
