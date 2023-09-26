@@ -2,7 +2,7 @@ The [GC optimization cookbook](GC-Optimization-Guidebook) has useful suggestions
 
 # Types
 
-In general, it makes sense to use more types where possible. For example, if you have two types in your source code, they should generally be lowered to two WasmGC types, as that information may be useful to optimize (perhaps Binaryen will see that one type's field is always written a particular value, which it can then infer). Running Binaryen's `--type-merging` pass will merge types where possible, which you can do at the very end to save code size.
+In general, it makes sense to use more types where possible. For example, if you have two types in your source code, they should generally be lowered to two WasmGC types, as that information may be useful to optimize (perhaps Binaryen will see that one type's field is always written a particular value, which it can then infer). Running Binaryen's `--type-merging` pass will merge types where possible, which you can do at the very end to save code size, so you don't need to worry much about emitting "too many" types.
 
 It also makes sense to refine types as much as possible. If you know that a field is immutable, for example, it is good to mark that field as  such. Likewise, using the most refined type (non-nullable, if possible, and the most refined subtype) can help. The Binaryen optimizer can refine, but there are cases where it cannot prove properties that a source language can easily do so.
 
