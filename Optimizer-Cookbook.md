@@ -32,7 +32,7 @@ That can interferes with things like crash reporting, if you save info right bef
 
 Usually the benefit of such additional cycles is limited, but sometimes it matters quite a lot, especially in larger programs.
 
-# Global effects (experimental)
+# Global effects
 
 Most passes look at a single function at a time, and when they see any call of another function they assume it can have arbitrary effects. Computing global effects lets the optimizer do better, by computing each function's effects and then using that. For example, if a function just returns an integer then it does not have any effects, and the optimizer will be able to move a `local.set` past such a call.
 
