@@ -42,9 +42,11 @@ To do this, use something like the following:
 wasm-opt --generate-global-effects -O3
 ```
 
-`--generate-global-effects` computes the effects, which will then be used in later passes. This is not automatically recomputed, so you can add more invocations of it as needed.
+`--generate-global-effects` computes the effects, which will then be used in later passes.
 
-Note that the logic assumes that optimization passes only *decrease* effects. That is what makes it correct to not automatically recompute effects during and after each pass. As normal optimization passes keep the behavior of the code identical, that means that no effects are added (but perhaps some might be removed, e.g. if they were in code we realize is dead). The only danger here is if you run a custom pass that adds effects, like the logging instrumentation passes.
+This is not automatically recomputed. That is, `--generate-global-effects --A --B` will compute global effects once and then use them in both A and B, even if A decreased the effects of some function, which could have helped B. To compute effect info from scratch so it is maximally precise, add another invocation of it, `--generate-global-effects --A --generate-global-effects --B`.
+
+Note that the logic assumes that optimization passes only *decrease* effects. That is what makes it ok to not automatically recompute effects during and after each pass. As normal optimization passes keep the behavior of the code identical, that means that no effects are added (but perhaps some might be removed, e.g. if they were in code we realize is dead). The only danger here is if you run a custom pass that adds effects, like the logging instrumentation passes; in such a case, you must manually discard effects using `--discard-global-effects` (TODO: automatically do so in the few passes that add effects).
 
 # Customizing the pipeline using pass skipping
 
