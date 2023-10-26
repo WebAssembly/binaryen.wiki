@@ -1,5 +1,31 @@
 The [GC optimization cookbook](GC-Optimization-Guidebook) has useful suggestions for how to optimize WasmGC code effectively using Binaryen, in terms of which passes and optimizations to run. This page focuses on how to emit efficient WasmGC code from a compiler that Binaryen can optimize well.
 
+Note that some of the topics here may be relevant to non-GC languages as well (either because they use GC internally somehow, or if they happen to have patterns that are similar to those common in GC languages).
+
+# Class Initializations
+
+In Java and other GC languages it is common to have "class init" code that needs to run exactly once at the time of the first use of a class. Binaryen has several optimizations that aim to remove redundant checks for initialization, the primary one of which is the `OnceReduction` pass, so it can be useful to emit code that fits into the patterns expected there, which means the following (but see that pass for more details):
+
+1. Each "once" (executes once the first time it is called) function should have a corresponding global. The global starts at 0 and is set to 1 by the function.
+2. The function checks the global at the top and immediately returns if it is already set.
+
+Basically, that pattern looks like this:
+
+```wat
+(global $A.initialized (mut i32) (i32.const 0))
+
+(func $A.initialize
+  (if
+    (global.get $A.initialized)
+    (return)
+  )
+  (global.set $A.initialized
+    (i32.const 1)
+  )
+  ;; .. initialization code ..
+)
+```
+
 # Types
 
 In general, it makes sense to use more types where possible. For example, if you have two types in your source code, they should generally be lowered to two WasmGC types, as that information may be useful to optimize (perhaps Binaryen will see that one type's field is always written a particular value, which it can then infer). Running Binaryen's `--type-merging` pass will merge types where possible, which you can do at the very end to save code size, so you don't need to worry much about emitting "too many" types.
