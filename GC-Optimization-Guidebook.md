@@ -114,4 +114,6 @@ Regardless of that, it is always useful to do `--type-finalizing` at the very en
 
 One particular area that unfinalizing can help is before TypeSSA. TypeSSA will not create subtypes of final types (since that is not allowed), so first making as many types non-final as possible allows more work to be done.
 
+# TODO `--cfp-reftest`
+
 # TODO `call.without.effects`
