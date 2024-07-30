@@ -98,6 +98,8 @@ There is also `--monomorphize-always` which runs more quickly, but it does not t
 wasm-opt -O3 --monomorphize -O3
 ```
 
+TODO: describe options
+
 # Type Finalizing
 
 You can make Binaryen recompute the final state of types (that is, whether the type is final or not - a final type cannot have subtypes) using `--type-unfinalizing --type-finalizing`. The first of those makes all (private) types non-final ("open"), and the second makes all (private) types final when we can, that is, when they have no subtypes.
