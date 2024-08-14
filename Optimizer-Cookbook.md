@@ -85,3 +85,30 @@ wasm-opt --partial-inlining-ifs=1 [..]
 ```
 
 The number is the number of ifs to potentially inline (a sequence of them can also be handled and not just a single one; values in the range of `1-4` might be worth experimenting with).
+
+# Monomorphization
+
+Binaryen can monomorphize functions based on their calls, that is, if a function has two callers it can create two duplicate functions, one for each caller. If each caller passes in a constant or a refined type, for example, then we can then specialize each of the new functions accordingly. This type of optimization happens automatically when inlining, since the passed values then get combined with the inlined code, and optimized together, while monomorphization combines the information about the call (the "call context") with the called code *without* inlining. It is therefore capable of finding opportunities where a call can be optimized even when inlining heuristics do not kick in.
+
+Monomorphization will actually run the optimizer on the combined call context code + called code and see if we benefit from optimizing them together. Only if we benefit enough will we monomorphize.
+
+For example, imagine that a function computes some complex mathematical value that depends on the inputs. Given certain inputs, perhaps we can compute that value at compile time. That would happen if we inline, or monomorphization can discover such opportunities where inlining misses them.
+
+To monomorphize, use
+```
+wasm-opt --monomorphize
+```
+
+Note that you should run the full optimization pipeline after monomorphization as it can reduce the code size cost (by re-merging functions, applying inlining in new places, etc), and it can propagate the benefits of monomorphization onward. For example, a sequence you might try is to optimize both before and after:
+
+```
+wasm-opt -O3 --monomorphize -O3
+```
+
+By default monomorphization only operates where we see a very large benefit. You can adjust that with a flag:
+
+```
+wasm-opt --monomorphize --pass-arg=monomorphize-min-benefit@75
+```
+
+The minimum benefit is how much benefit we need to see for us to decide to optimize. "75" in this example means "75% benefit", so if monomorphization sees it removes 75% of the cost of the called code, it will optimize. That is, high values like 75% will monomorphize only when we see very significant benefits. There is a tradeoff here, as more monomorphization will increase code size, so it is worth experimenting with different values.
