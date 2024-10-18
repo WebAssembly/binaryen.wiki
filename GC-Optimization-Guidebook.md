@@ -46,6 +46,7 @@ wasm-opt --closed-world
 In a closed world we run several more important passes, and some other passes become more effective, so this is quite important to do, if you can.
 
 Note that you can still let references escape to the outside. For example, the outside might hold onto a reference (caching it on some other object, say) and pass it back in. The only thing that is disallowed is for the outside to interact with the contents of the reference.
+ * The type of such escaping references matters: If it is `anyref` then we do not limit optimizations, but if it is a specific GC type then we consider that specific type public and avoid modifying it. For that reason it is best to only use basic types on the boundary.
 
 Note that the meaning of "closed world" is a little subtle, since the module can still have imports and exports. For more details see the documentation on the `closedWorld` flag in [pass.h](https://github.com/WebAssembly/binaryen/blob/main/src/pass.h).
 
