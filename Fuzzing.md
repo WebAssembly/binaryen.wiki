@@ -9,12 +9,12 @@ In other words, you can give `wasm-opt -ttf` any input file with any contents, a
 For fuzzing of Binaryen itself, the following options are useful:
 
  * `--fuzz-exec`: This runs the generated wasm module in the Binaryen interpreter, printing out results from calling its methods, similar to the JS wrapper from `--emit-js-wrapper`. This will also do that another time after optimizations, which lets you check if they broke anything.
- * `--fuzz-binary`: In addition to the previous option, this will write to binary and read it back before running the second time. This helps find binary format bugs.
+ * `--fuzz-passes`: Select and run some random passes (based on the random input), to further shape the wasm before fuzzing.
 
 These two options are not strictly necessary, but can greatly improve execution times, as a single invocation can do a full random module generation + optimization + binary test. For example,
 
 ````
-wasm-opt input.dat -ttf --fuzz-exec --fuzz-binary -O3
+wasm-opt input.dat -ttf --fuzz-exec --fuzz-passes -O3
 ````
 
 Even on a fairly low-powered machine this lets `afl-fuzz` do hundreds of iterations per second.
@@ -22,6 +22,26 @@ Even on a fairly low-powered machine this lets `afl-fuzz` do hundreds of iterati
 ## Generated Wasm File Properties
 
 The output wasms from `-ttf` are guaranteed to not hang, as they have built-in hang instrumentation. They may trap though. The JS wrapper code will catch those and print them.
+
+# Helper scripts
+
+## Local fuzzing
+
+[fuzz_opt.py](https://github.com/WebAssembly/binaryen/blob/master/scripts/fuzz_opt.py) is a very useful script that runs
+
+ * various fuzzing modes (`--fuzz-exec`, specific fuzzing for wasm2js and asyncify, etc.)
+ * various random inputs (random bytes interpreted using `-ttf`)
+ * various random passes
+
+Just running
+```shell
+$ python scripts/fuzz_opt.py
+```
+will run the script, which will continue to run until it finds a possible bug.
+
+For maximum throughput, it is recommended to run `scripts/fuzz_opt.py` including its related binaries on a fast hard drive or, alternatively, on a ramdrive. Running on spinning disks is about an order of magnitude slower.
+
+This script will use existing wasm files as the basis for fuzzing (mutating and expanding upon them), which is good if that set of files represents realistic content. By default the script will use all testcases in the test suite as such initial content, with a priority given to files modified in the last 30 days. You can also put wasm files in the `./fuzz/` directory and it will likewise treat them as high priority initial content, which is useful when you have some local files you want to especially fuzz.
 
 ## ClusterFuzz
 
@@ -46,24 +66,6 @@ This takes an input wasm and a bunch of options:
 Reduction can be a slow process, because we need to check every change by running the command - so if the command takes 5 seconds, it may take that long to shrink by a single byte (!). `wasm-reduce` tries to get around that by taking advantage of the Binaryen optimizer: it will interleave "destructive reduction" (removing code, breaking code in ways that might alter program behavior) with "pass reduction" (running Binaryen optimizer passes, which should not alter program behavior). For example, destructive removal of a condition to an `if` might let an optimization pass remove one arm of the if, which can be much faster than removing all the parts of the arm one by one.
 
  * Note that `wasm-reduce` only works on *valid* wasm files. It takes advantage of the structure of the wasm in order to reduce effectively, which means we parse it and then manipulate it. If we can't even parse it, we can't do anything. In that case you may want to use more general purpose binary testcase reduction tools.
-
-# Helper scripts
-
-[fuzz_opt.py](https://github.com/WebAssembly/binaryen/blob/master/scripts/fuzz_opt.py) is a very useful script that runs
-
- * various fuzzing modes (`--fuzz-exec`, specific fuzzing for wasm2js and asyncify, etc.)
- * various random inputs (random bytes interpreted using `-ttf`)
- * various random passes
-
-Just running
-```shell
-$ python scripts/fuzz_opt.py
-```
-will run the script, which will continue to run until it finds a possible bug.
-
-For maximum throughput, it is recommended to run `scripts/fuzz_opt.py` including its related binaries on a fast hard drive or, alternatively, on a ramdrive. Running on spinning disks is about an order of magnitude slower.
-
-This script will use existing wasm files as the basis for fuzzing (mutating and expanding upon them), which is good if that set of files represents realistic content. By default the script will use all testcases in the test suite as such initial content, with a priority given to files modified in the last 30 days. You can also put wasm files in the `./fuzz/` directory and it will likewise treat them as high priority initial content, which is useful when you have some local files you want to especially fuzz.
 
 # Setting up dependencies
 
