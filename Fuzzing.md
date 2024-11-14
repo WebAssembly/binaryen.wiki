@@ -6,11 +6,6 @@ Binaryen's `wasm-opt` tool has the `--translate-to-fuzz / -ttf` option. When set
 
 In other words, you can give `wasm-opt -ttf` any input file with any contents, and it will create a wasm file. You can then save it (using `-o`) and run that in another tool. For example, you can run a fuzzing script that generates a random string, feeds that to `wasm-opt -ttf`, and runs a VM on that output.
 
-Some additional useful options:
-
- * `--emit-js-wrapper`: Emit a JavaScript file that loads the wasm module and runs it, printing out some results from calling its exports. This is helpful for testing a JavaScript/WebAssembly VM: just run the VM on that JavaScript file and pass it the wasm file as a parameter.
- * `--emit-spec-wrapper`: Similar, but emits s-expression commands that can be run in the WebAssembly spec interpreter.
-
 For fuzzing of Binaryen itself, the following options are useful:
 
  * `--fuzz-exec`: This runs the generated wasm module in the Binaryen interpreter, printing out results from calling its methods, similar to the JS wrapper from `--emit-js-wrapper`. This will also do that another time after optimizations, which lets you check if they broke anything.
@@ -27,6 +22,10 @@ Even on a fairly low-powered machine this lets `afl-fuzz` do hundreds of iterati
 ## Generated Wasm File Properties
 
 The output wasms from `-ttf` are guaranteed to not hang, as they have built-in hang instrumentation. They may trap though. The JS wrapper code will catch those and print them.
+
+## ClusterFuzz
+
+Binaryen has scripts for ClusterFuzz integration. See [`bundle_clusterfuzz.py`](https://github.com/WebAssembly/binaryen/pull/7079).
 
 # Reducing
 
