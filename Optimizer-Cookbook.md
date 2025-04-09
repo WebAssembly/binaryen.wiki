@@ -12,6 +12,8 @@ You need to tell wasm-ld not to use address 1024 or below for globals (`emcc` do
 
 `--gufa` is a new pass that is not on by default yet, so you need to run it manually. It infers constant values in a whole-program manner. It mostly helps wasm GC by inferring exact types and such, but it can also infer function results on wasm MVP that then lead to more benefits.
 
+* There is also `--type-refining-gufa` which is a GUFA-powered version of the TypeRefining pass, which refines struct fields. GUFA's whole-program analysis can find more opportunities than normal `--type-refining`, but the normal version is fast enough to run by default, and tends to find 99% of them.
+
 # ReReloop
 
 `--flatten --rereloop -Oz -Oz`
