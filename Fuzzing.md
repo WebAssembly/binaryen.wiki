@@ -39,6 +39,9 @@ $ python scripts/fuzz_opt.py
 ```
 will run the script, which will continue to run until it finds a possible bug.
 
+* The script depends on Binaryen itself, so you must build the project first.
+* The script also depends on the V8 shell. You can install a recent version of that using [JSVU](https://github.com/GoogleChromeLabs/jsvu). Either put `d8` or `v8` in the path, or set the `V8` env var.
+
 For maximum throughput, it is recommended to run `scripts/fuzz_opt.py` including its related binaries on a fast hard drive or, alternatively, on a ramdrive. Running on spinning disks is about an order of magnitude slower.
 
 This script will use existing wasm files as the basis for fuzzing (mutating and expanding upon them), which is good if that set of files represents realistic content. By default the script will use all testcases in the test suite as such initial content, with a priority given to files modified in the last 30 days. You can also put wasm files in the `./fuzz/` directory and it will likewise treat them as high priority initial content, which is useful when you have some local files you want to especially fuzz.
