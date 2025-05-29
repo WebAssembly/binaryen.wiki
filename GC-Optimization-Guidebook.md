@@ -86,6 +86,29 @@ Regardless of that, it is always useful to do `--type-finalizing` at the very en
 
 One particular area that unfinalizing can help is before TypeSSA. TypeSSA will not create subtypes of final types (since that is not allowed), so first making as many types non-final as possible allows more work to be done.
 
+# Strings
+
+Binaryen IR can represent reference-counted strings, e.g. `string.const` for a constant. It can also optimize string operations, for example,
+
+```
+(string.concat
+  (string.const "hello ")
+  (string.const "world!")
+)
+=>
+(string.const "hello world!")
+```
+
+If you have code that uses [JS String Builtins](https://github.com/WebAssembly/js-string-builtins) then you can optimize that code using something like
+
+```
+wasm-opt --string-lifting -O3 --string-lowering
+```
+
+* `--string-lifting` "lifts" the imports of JS String Builtins into string operations in Binaryen IR, that are optimazable.
+* `-O3` or any other set of optimizations can then optimize those operations.
+* `--string-lowering` "lowers" strings in the IR back into JS String Builtins.
+
 # TODO `--cfp-reftest`
 
 # TODO `call.without.effects`
