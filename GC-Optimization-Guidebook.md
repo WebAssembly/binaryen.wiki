@@ -102,12 +102,13 @@ Binaryen IR can represent reference-counted strings, e.g. `string.const` for a c
 If you have code that uses [JS String Builtins](https://github.com/WebAssembly/js-string-builtins) then you can optimize that code using something like
 
 ```
-wasm-opt --string-lifting -O3 --string-lowering
+wasm-opt --string-lifting -O3 --string-lowering -O3
 ```
 
-* `--string-lifting` "lifts" the imports of JS String Builtins into string operations in Binaryen IR, that are optimazable.
+* `--string-lifting` "lifts" the imports of JS String Builtins into string operations in Binaryen IR, that are optimizable.
 * `-O3` or any other set of optimizations can then optimize those operations.
 * `--string-lowering` "lowers" strings in the IR back into JS String Builtins.
+* Optimzing again after lowering is useful, as the lowering may emit some unneeded things.
 
 # TODO `--cfp-reftest`
 
