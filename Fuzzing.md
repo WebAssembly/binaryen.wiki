@@ -86,3 +86,7 @@ cp -r build/ scripts/ test/ third_party/ /path/to/ramdrive
 cd /path/to/ramdrive
 ./scripts/fuzz_opt.py --binaryen-bin build/bin
 ```
+
+# Advanced topics
+
+* The `BINARYEN_FUZZER_MAX_BYTES` env var can limit how many bytes `wasm-opt -ttf` consumes from the input. That can be useful to bisect on the input.
