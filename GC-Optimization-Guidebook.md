@@ -86,6 +86,10 @@ Regardless of that, it is always useful to do `--type-finalizing` at the very en
 
 One particular area that unfinalizing can help is before TypeSSA. TypeSSA will not create subtypes of final types (since that is not allowed), so first making as many types non-final as possible allows more work to be done.
 
+# Type Reordering and Rec Group Minimization
+
+Most type optimizations put all the private types into a single large recursion group without optimizing the order of the types to minimize the code size of LEB type indices. To save code size, you can run either `--reorder-types` or `--minimize-rec-groups` as the final type optimization. The former still emits the private types into a single rec group, but it optimizes their order within that group. This is the best option for applications that will  be served as a single module. If the module will be split and served in smaller chunks, it is better to use `--minimize-rec-groups` instead. This pass will put the private types into their minimal recursion groups, using permutation and extra types to maintain separate type identities as necessary. Although the order of types within each recursion group is not optimized, the binary writer will optimize the order of the rec groups themselves.
+
 # Strings
 
 Binaryen IR can represent reference-counted strings, e.g. `string.const` for a constant. It can also optimize string operations, for example,
