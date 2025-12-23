@@ -23,6 +23,13 @@ Even on a fairly low-powered machine this lets `afl-fuzz` do hundreds of iterati
 
 The output wasms from `-ttf` are guaranteed to not hang, as they have built-in hang instrumentation. They may trap though. The JS wrapper code will catch those and print them.
 
+## Fuzzing existing testcases
+
+The above explains how to create new testcases from scratch. `wasm-opt` also has a way to modify an existing testcase, which may be useful for integration into other fuzzers and workflows. For example, if you have a fuzzer that generates a testcase in the specific form that you want, with the right imports and exports etc., `wasm-opt` can mutate it to generate more variety (while still keeping it useful, hopefully). The flags for that are:
+
+* `--initial-fuzz=FOO` - Use an existing wasm file as the basis for the output. The main input file is still used as described above, adding new content and modifying the given wasm file. That is, `wasm-opt -ttf bytes.dat --initial-fuzz=foo.wasm` will read `foo.wasm`, then use the contents of `bytes.dat` (which can be arbitrary data) in some deterministic way to modify `foo.wasm` and append to it.
+* `--fuzz-preserve-imports-exports` - Do not modify the imports and exports in any way. Continuing the example from before, the imports and exports of `foo.wasm` will be kept unchanged (which lets the testcase keep running in your test setup) - and the fuzzer will only make modifications internally (replace instructions, add functions and call them, etc.).
+
 # Helper scripts
 
 ## Local fuzzing
