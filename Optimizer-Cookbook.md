@@ -8,6 +8,20 @@ Binaryen adds some annotations, similar to the wasm branch hinting and compilati
 
 * [@binaryen.removable.if.unused](https://github.com/WebAssembly/binaryen/pull/8268): The marked call (or all calls to a function, if the function is marked) is removable, if its return value is unused (dropped). The call *cannot* be moved around, even if dropped - it may interact with other code - but if it is dropped, then the optimizer can assume whatever effects it has are ok to remove.
 
+```wat
+;; This drop+call can be removed.
+(drop
+  (@binaryen.removable.if.unused)
+  (call $foo)
+)
+
+;; This *cannot* be removed, as the result is used.
+(return
+  (@binaryen.removable.if.unused)
+  (call $foo)
+)
+```
+
 # Low memory unused
 
 `--low-memory-unused` is a flag (not a pass) which means "addresses below 1024 are unused", which avoids load/store ptr overflows in situations that prevent certain optimizations. Specifically it can fold added constants into load/store offsets, which are smaller and more efficient.
