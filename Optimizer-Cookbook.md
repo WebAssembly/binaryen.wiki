@@ -2,6 +2,12 @@ All the `wasm-opt` flags are documented in `--help`, of course, but maybe it's n
 
 There is also a **special page for [Wasm GC](https://github.com/WebAssembly/binaryen/wiki/GC-Optimization-Guidebook)**, which has many more considerations.
 
+# Intrinsics
+
+Binaryen adds some annotations, similar to the wasm branch hinting and compilation hints proposals, but focused on the toolchain - these may change semantics, and are not relevant for VMs.
+
+* [@binaryen.removable.if.unused](https://github.com/WebAssembly/binaryen/pull/8268): The marked call (or all calls to a function, if the function is marked) is removable, if its return value is unused (dropped). The call *cannot* be moved around, even if dropped - it may interact with other code - but if it is dropped, then the optimizer can assume whatever effects it has are ok to remove.
+
 # Low memory unused
 
 `--low-memory-unused` is a flag (not a pass) which means "addresses below 1024 are unused", which avoids load/store ptr overflows in situations that prevent certain optimizations. Specifically it can fold added constants into load/store offsets, which are smaller and more efficient.
