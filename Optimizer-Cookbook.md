@@ -22,6 +22,12 @@ Binaryen adds some annotations, similar to the wasm [branch hinting](https://git
 )
 ```
 
+You should remove these annotations after the optimizer no longer needs them - there is no reason to ship them in the final wasm, as VMs do not look at them. To remove them, run the `--strip-toolchain-annotations` pass. For example, to do so at the end of a long pipeline, you might have
+
+```
+wasm-opt input.wasm -o output.wasm -O3 --gufa -O3 --strip-toolchain-annotations
+```
+
 # Low memory unused
 
 `--low-memory-unused` is a flag (not a pass) which means "addresses below 1024 are unused", which avoids load/store ptr overflows in situations that prevent certain optimizations. Specifically it can fold added constants into load/store offsets, which are smaller and more efficient.
