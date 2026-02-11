@@ -4,7 +4,7 @@ There is also a **special page for [Wasm GC](https://github.com/WebAssembly/bina
 
 # Intrinsics
 
-Binaryen adds some annotations, similar to the wasm branch hinting and compilation hints proposals, but focused on the toolchain - these may change semantics, and are not relevant for VMs.
+Binaryen adds some annotations, similar to the wasm [branch hinting](https://github.com/WebAssembly/branch-hinting/blob/main/proposals/branch-hinting/Overview.md) and [compilation hints](https://github.com/WebAssembly/compilation-hints/blob/main/proposals/compilation-hints/Overview.md) proposals, but focused on the toolchain - these may change semantics, and are not relevant for VMs.
 
 * [`@binaryen.removable.if.unused`](https://github.com/WebAssembly/binaryen/pull/8268): The marked call (or all calls to a function, if the function is marked) is removable, if its return value is unused (dropped). The call *cannot* be moved around, even if dropped - it may interact with other code - but if it is dropped, then the optimizer can assume whatever effects it has are ok to remove.
 
