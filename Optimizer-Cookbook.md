@@ -6,7 +6,9 @@ There is also a **special page for [Wasm GC](https://github.com/WebAssembly/bina
 
 Binaryen adds some annotations, similar to the wasm [branch hinting](https://github.com/WebAssembly/branch-hinting/blob/main/proposals/branch-hinting/Overview.md) and [compilation hints](https://github.com/WebAssembly/compilation-hints/blob/main/proposals/compilation-hints/Overview.md) proposals, but focused on the toolchain - these may change semantics, and are not relevant for VMs.
 
-* [`@binaryen.removable.if.unused`](https://github.com/WebAssembly/binaryen/pull/8268): The marked call (or all calls to a function, if the function is marked) is removable, if its return value is unused (dropped). The call *cannot* be moved around, even if dropped - it may interact with other code - but if it is dropped, then the optimizer can assume whatever effects it has are ok to remove.
+## `@binaryen.removable.if.unused`
+
+[`@binaryen.removable.if.unused`](https://github.com/WebAssembly/binaryen/pull/8268) marks a call (or all calls to a function, if the function is marked) as removable, if its return value is unused (dropped). The call *cannot* be moved around, even if dropped - it may interact with other code - but if it is dropped, then the optimizer can assume whatever effects it has are ok to remove.
 
 ```wat
 ;; This drop+call can be removed.
@@ -21,6 +23,24 @@ Binaryen adds some annotations, similar to the wasm [branch hinting](https://git
   (call $foo)
 )
 ```
+
+## `@binaryen.js.called`
+
+[`@binaryen.js.called`](https://github.com/WebAssembly/binaryen/pull/8324) marks a function as called from JavaScript. This is useful in closed world, where even functions taken by reference are assumed to only be called inside the module - this annotation lets you mark the functions that are called from outside, so the optimizer understands that. Concretely,
+
+* A function marked with this, that has a reference taken, might be optimized, but only in ways that do not affect calls from JS. JS does not need rec group type identity to match up (only wasm would, and in closed world, we assume no external wasm interacts). All JS requires is that the signature be compatible (params and results).
+* A function marked with this, that does *not* have a reference taken, will still be optimized out. That is, this marks the function as possible being called by JS, but if no reference exists then that is impossible, and we don't want to be unable to clean up such dead code.
+
+Example:
+
+```wat
+(@binaryen.js.called)
+(func $js.called.unreferred
+  ..code in function..
+)
+```
+
+## Cleaning up annotations
 
 You should remove these annotations after the optimizer no longer needs them - there is no reason to ship them in the final wasm, as VMs do not look at them. To remove them, run the `--strip-toolchain-annotations` pass. For example, to do so at the end of a long pipeline, you might have
 
