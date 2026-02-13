@@ -10,6 +10,8 @@ Binaryen adds some annotations, similar to the wasm [branch hinting](https://git
 
 [`@binaryen.removable.if.unused`](https://github.com/WebAssembly/binaryen/pull/8268) marks a call (or all calls to a function, if the function is marked) as removable, if its return value is unused (dropped). The call *cannot* be moved around, even if dropped - it may interact with other code - but if it is dropped, then the optimizer can assume whatever effects it has are ok to remove.
 
+Examples:
+
 ```wat
 ;; This drop+call can be removed.
 (drop
