@@ -29,7 +29,7 @@ Binaryen adds some annotations, similar to the wasm [branch hinting](https://git
 [`@binaryen.js.called`](https://github.com/WebAssembly/binaryen/pull/8324) marks a function as called from JavaScript. This is useful in closed world, where even functions taken by reference are assumed to only be called inside the module - this annotation lets you mark the functions that are called from outside, so the optimizer understands that. Concretely,
 
 * A function marked with this, that has a reference taken, might be optimized, but only in ways that do not affect calls from JS. JS does not need rec group type identity to match up (only wasm would, and in closed world, we assume no external wasm interacts). All JS requires is that the signature be compatible (params and results).
-* A function marked with this, that does *not* have a reference taken, will still be optimized out. That is, this marks the function as possible being called by JS, but if no reference exists then that is impossible, and we don't want to be unable to clean up such dead code.
+* A function marked with this, that does *not* have a reference taken, will still be optimized out. That is, this marks the function as possibly being called by JS, but if no reference exists then that is impossible, and we don't want to be unable to clean up such dead code.
 
 Example:
 
