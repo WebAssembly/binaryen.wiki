@@ -26,6 +26,26 @@ Examples:
 )
 ```
 
+## `@binaryen.idempotent`
+
+[`@binaryen.idempotent`](https://github.com/WebAssembly/binaryen/pull/8354) marks a function as doing nothing on subsequent calls. An initial call may have effects, but if called again with the same parameters, the later call will not, and if a value is returned, it will be the same as returned earlier (for the same parameters).
+
+Examples:
+
+```wat
+(call $idem)
+(call $foo)
+(call $idem)
+
+=>
+
+(call $idem)
+(call $foo)
+;; second call is optimized away
+```
+
+Note that we optimize even though effects appear in the middle (the `$foo` call in the example). This lets us do more than [related concepts in C](https://en.cppreference.com/w/c/language/attributes/reproducible.html#Idempotent), where the state of the program matters. Here the only state we care about is what is passed in via parameters (so if there is global state that is important for you, you can pass it in that way). The C formulation is really only able to optimize two adjacent calls, while we want to optimize a more general pattern of things like Java class constructors, where no amount of effects in between two such calls makes any difference.
+
 ## `@binaryen.js.called`
 
 [`@binaryen.js.called`](https://github.com/WebAssembly/binaryen/pull/8324) marks a function as called from JavaScript. This is useful in closed world, where even functions taken by reference are assumed to only be called inside the module - this annotation lets you mark the functions that are called from outside, so the optimizer understands that. Concretely,
