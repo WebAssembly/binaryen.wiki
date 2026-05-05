@@ -114,7 +114,9 @@ wasm-opt --generate-global-effects -O3
 
 `--generate-global-effects` computes the effects, which will then be used in later passes.
 
-This is not automatically recomputed. That is, `--generate-global-effects --A --B` will compute global effects once and then use them in both A and B, even if A decreased the effects of some function, which could have helped B. To compute effect info from scratch so it is maximally precise, add another invocation of it, `--generate-global-effects --A --generate-global-effects --B`.
+This can be especially useful when optimizing for size, as in that case less inlining happens, leaving more calls, and the more we know about those calls, the better we can do.
+
+These effects are not automatically recomputed. That is, `--generate-global-effects --A --B` will compute global effects once and then use them in both A and B, even if A decreased the effects of some function, which could have helped B. To compute effect info from scratch so it is maximally precise, add another invocation of it, `--generate-global-effects --A --generate-global-effects --B`.
 
 Note that the logic assumes that optimization passes normally only *decrease* effects. That is what makes it ok to not automatically recompute effects during and after each pass. As normal optimization passes keep the behavior of the code identical, that means that no effects are added (but perhaps some might be removed, e.g. if they were in code we realize is dead). Some special passes can add effects, for example if they add instrumentation, and Binaryen will automatically discard global effect info when such a pass is run. (If you write such a custom pass yourself, you will need to mark it as `addsEffects`.)
 
