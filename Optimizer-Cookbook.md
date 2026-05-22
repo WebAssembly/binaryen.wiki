@@ -62,6 +62,8 @@ Example:
 )
 ```
 
+The `--mark-js-called` pass can help here. It adds this annotation on functions that are referred to by [configureAll](https://github.com/WebAssembly/custom-descriptors/blob/main/proposals/custom-descriptors/Overview.md#configuration-api), which may be called from JS (i.e., that pass avoids the need to manually annotate configureAll-referenced functions)
+
 ## Cleaning up annotations
 
 You should remove these annotations after the optimizer no longer needs them - there is no reason to ship them in the final wasm, as VMs do not look at them. To remove them, run the `--strip-toolchain-annotations` pass. For example, to do so at the end of a long pipeline, you might have
