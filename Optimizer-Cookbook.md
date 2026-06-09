@@ -64,6 +64,10 @@ Example:
 
 The `--mark-js-called` pass can help here. It adds this annotation on functions that are referred to by [configureAll](https://github.com/WebAssembly/custom-descriptors/blob/main/proposals/custom-descriptors/Overview.md#configuration-api), which may be called from JS (i.e., that pass avoids the need to manually annotate configureAll-referenced functions)
 
+## `@binaryen.inline`
+
+[`@binaryen.inline`](https://github.com/WebAssembly/binaryen/pull/8820) indicates whether a function should be inlined. This has the same values (0 is never inline, 127 is always inline) as the inlining hints in the wasm [compilation hints proposal](https://github.com/WebAssembly/compilation-hints/blob/main/proposals/compilation-hints/Overview.md). That proposal is for VMs, while `@binaryen.inline` is for toolchains - the distinction is because sometimes you want one and not the other. For example, more inlining at compile time increases code size, so in some cases it may make sense to inline only in VMs, to reduce the download size; but in other cases inlining at compile time ends up unlocking more optimizations, so this must be done carefully.
+
 ## Cleaning up annotations
 
 You should remove these annotations after the optimizer no longer needs them - there is no reason to ship them in the final wasm, as VMs do not look at them. To remove them, run the `--strip-toolchain-annotations` pass. For example, to do so at the end of a long pipeline, you might have
