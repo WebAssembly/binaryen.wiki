@@ -46,6 +46,31 @@ Examples:
 
 Note that we optimize even though effects appear in the middle (the `$foo` call in the example). This lets us do more than [related concepts in C](https://en.cppreference.com/w/c/language/attributes/reproducible.html#Idempotent), where the state of the program matters. Here the only state we care about is what is passed in via parameters (so if there is global state that is important for you, you can pass it in that way). The C formulation is really only able to optimize two adjacent calls, while we want to optimize a more general pattern of things like Java class constructors, where no amount of effects in between two such calls makes any difference.
 
+## `@binaryen.noreturn`
+
+[`@binaryen.noreturn`](https://github.com/WebAssembly/binaryen/pull/9189) marks a function as not returning, that is, it will trap, or throw an exception, or infinite loop, but it will never return control flow to the caller in the normal way. The optimizer will add `unreachable` instructions after calls to such functions, which helps remove dead code after the calls (similar to what LLVM does).
+
+Example:
+
+```wat
+(@binaryen.noreturn)
+(func $never-returns
+  ;; ..code..
+)
+
+(func $caller
+  (call $never-returns)
+)
+
+=>
+
+(func $caller
+  (call $never-returns)
+  (unreachable)          ;; this was added
+)
+
+```
+
 ## `@binaryen.js.called`
 
 [`@binaryen.js.called`](https://github.com/WebAssembly/binaryen/pull/8324) marks a function as called from JavaScript. This is useful in closed world, where even functions taken by reference are assumed to only be called inside the module - this annotation lets you mark the functions that are called from outside, so the optimizer understands that. Concretely,
