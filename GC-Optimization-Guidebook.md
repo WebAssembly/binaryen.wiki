@@ -121,5 +121,5 @@ Binaryen usually tries very hard to refine types, to turn a type into a subtype 
 Generalizing types should be done near the end of the pipeline, and even then it has some possible downsides, as VMs may utilize the more refined types in some ways. For that reason, atm, we do not do this automatically. However, you can look at the following options:
 
 * `--strip-refining-casts`: If traps-never-happen, then we can remove casts that are not needed for validation.
-* `--relax-nullability': Convert non-nullable types to nullable ones where possible.
+* `--relax-nullability`: Convert non-nullable types to nullable ones where possible.
 * `--type-generalization`: TODO
