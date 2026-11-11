@@ -114,3 +114,12 @@ wasm-opt --string-lifting -O3 --string-lowering-magic-imports-assert -O3
 * `--string-lowering-magic-imports-assert` "lowers" strings in the IR back into JS String Builtins (using magic imports for string constants, and asserting on all strings being valid UTF for that format; you can use `--string-lowering-magic-imports` if you want to use a JS custom section for invalid ones).
 * Optimizing again after lowering is useful, as the lowering may emit some unneeded things.
 
+# Generalizing/relaxing types
+
+Binaryen usually tries very hard to refine types, to turn a type into a subtype where that is logically correct, as that may unlock devirtualization and other inferences. However, after all that work, it can make sense to do the reverse, to generalize/relax a type into its supertype. For example, if we have a pair of locals, without overlapping live ranges, and only differing in that one is nullable and one is not, then if we make both nullable, we can merge them (which can then allow more optimizations to happen, [sometimes significantly](https://github.com/WebAssembly/binaryen/issues/8641)).
+
+Generalizing types should be done near the end of the pipeline, and even then it has some possible downsides, as VMs may utilize the more refined types in some ways. For that reason, atm, we do not do this automatically. However, you can look at the following options:
+
+* `--strip-refining-casts`: If traps-never-happen, then we can remove casts that are not needed for validation.
+* `--relax-nullability': Convert non-nullable types to nullable ones where possible.
+* `--type-generalization`: TODO
