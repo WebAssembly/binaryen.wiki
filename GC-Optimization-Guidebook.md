@@ -122,4 +122,4 @@ Generalizing types should be done near the end of the pipeline, and even then it
 
 * `--strip-refining-casts`: If traps-never-happen, then we can remove casts that are not needed for validation.
 * `--relax-nullability`: Convert non-nullable types to nullable ones where possible.
-* `--type-generalization`: TODO
+* `--type-generalizing`: Generalize types in general, not just nullability (e.g. it can generalize a subtype to its supertype, and an exact type to inexact).
